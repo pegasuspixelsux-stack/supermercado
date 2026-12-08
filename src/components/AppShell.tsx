@@ -12,7 +12,8 @@ import { WholesaleModal } from "@/components/WholesaleModal";
 
 /** El login ocupa toda la pantalla y tiene su propio enlace "Volver al sitio". */
 function Header() {
-  return usePathname() === "/login" ? null : <TopNav />;
+  const pathname = usePathname();
+  return pathname === "/login" ? null : <TopNav home={pathname === "/"} />;
 }
 
 /** Reserva el alto de las barras flotantes para que no tapen contenido. */

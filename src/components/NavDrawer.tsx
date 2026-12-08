@@ -18,7 +18,7 @@ export function NavDrawer() {
         {client ? (
           <div className="mb-2 rounded-2xl box bg-surface p-4">
             <p className="">{client.name}</p>
-            <p className="text-sm text-secondary">Mayorista · Nivel {client.level}</p>
+            <p className="text-sm text-secondary">Mayorista, nivel {client.level}</p>
             <button type="button" onClick={signOut} className="press mt-2 min-h-11 w-full rounded-2xl box bg-white">
               Cerrar sesión mayorista
             </button>

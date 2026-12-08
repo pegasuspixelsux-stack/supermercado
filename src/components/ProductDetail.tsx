@@ -90,7 +90,7 @@ function Detail({ product }: { product: Product }) {
           <p className="mt-3 leading-relaxed">{product.description ?? categoryDescriptions[product.category]}</p>
           <div className="mt-4">
             <Price struck={client ? (price.hasDiscount ? retail : undefined) : option.id === "unit" ? product.was : undefined} value={final} wholesale={Boolean(client)} strong={Boolean(client)} large />
-            <p className="mt-1 text-sm text-muted">{option.label}</p>
+            {option.id !== "unit" && <p className="mt-1 text-sm text-muted">{option.label}</p>}
             {client && <p className="text-sm text-secondary">Precio {tierName}</p>}
             {client && final < retail && (
               <p className="mt-1 w-fit rounded-2xl bg-surface px-3 py-1 text-sm text-secondary">

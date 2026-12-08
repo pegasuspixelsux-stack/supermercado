@@ -20,10 +20,10 @@ export function CategoryPills({ value, onChange }: { value: Filter; onChange: (v
               onChange(option);
               e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
             }}
-            className={`press relative min-h-11 shrink-0 rounded-2xl px-4 text-base whitespace-nowrap ${active ? "text-white" : "box bg-white text-muted"}`}
+            className={`press relative min-h-11 shrink-0 px-3 text-base whitespace-nowrap ${active ? "font-bold text-secondary" : "font-semibold text-muted hover:text-ink"}`}
           >
             {active && (
-              <motion.span layoutId="category-indicator" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} className="absolute inset-0 rounded-2xl bg-secondary" />
+              <motion.span layoutId="category-indicator" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-secondary" />
             )}
             <span className="relative">{option}</span>
           </button>

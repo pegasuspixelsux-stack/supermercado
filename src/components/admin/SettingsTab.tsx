@@ -6,7 +6,7 @@ import { backgroundPresets, cssUrl, useStoreConfig } from "@/context/StoreConfig
 import { button, primaryButton, TabHeader } from "@/components/admin/ui";
 
 /** Reduce la foto subida para que la data URL entre en localStorage. */
-function shrink(file: File): Promise<string> {
+export function shrink(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const fail = () => reject(new Error("No se pudo leer esa imagen. Probá con un JPG, PNG o WebP."));
     const reader = new FileReader();
@@ -28,7 +28,7 @@ function shrink(file: File): Promise<string> {
   });
 }
 
-const loads = (url: string) =>
+export const loads = (url: string) =>
   new Promise<boolean>((resolve) => {
     const image = new window.Image();
     image.onload = () => resolve(true);

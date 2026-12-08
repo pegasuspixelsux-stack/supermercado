@@ -15,14 +15,14 @@ function subscribeScroll(notify: () => void) {
   return () => window.removeEventListener("scroll", notify);
 }
 
-export function TopNav() {
+export function TopNav({ home = false }: { home?: boolean }) {
   const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
   const { count } = useCart();
   const { openCart, openMenu, openWholesale } = useUI();
   const { session } = useAuth();
 
   return (
-    <header data-scrolled={scrolled} className="topbar sticky top-0 z-30">
+    <header data-scrolled={scrolled} data-home={home} className="topbar sticky top-0 z-30">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4">
         <Logo compact />
         <nav aria-label="Principal" className="hidden md:flex lg:gap-1">

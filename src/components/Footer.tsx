@@ -23,6 +23,7 @@ export function Footer() {
             {navLinks.map((l) => (
               <li key={l.href}><Link href={l.href} className="inline-block py-1.5 hover:underline">{l.label}</Link></li>
             ))}
+            <li><a href="/productos/creditos.txt" className="inline-block py-1.5 hover:underline">Créditos de las fotos</a></li>
             <li><Link href="/login" className="inline-block py-1.5 underline underline-offset-4">Iniciar sesión (Admin)</Link></li>
           </ul>
         </nav>

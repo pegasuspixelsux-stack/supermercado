@@ -18,17 +18,18 @@ export function Storefront() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("Todos");
 
-  const showProduce = () => {
+  const showOffer = (offer: Category) => {
     setQuery("");
-    setCategory("Frutas y Verduras");
+    setCategory(offer);
     document.getElementById("catalogo")?.scrollIntoView();
   };
 
   return (
     <>
+      <div aria-hidden className="home-tint" />
       <main className="mx-auto max-w-[1440px] px-4">
         <SearchBar value={query} onChange={setQuery} />
-        <PromoBanner onShop={showProduce} />
+        <PromoBanner onShop={showOffer} />
         <CategoryPills value={category} onChange={setCategory} />
         <Catalog
           query={query}

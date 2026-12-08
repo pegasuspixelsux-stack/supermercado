@@ -10,20 +10,34 @@
   --brand-deep: #1d6b28;
   --text-primary: #1f2421;
   --text-muted: #5f6b63;
+  --white: #ffffff;
+  --shade-05: rgb(31 36 33 / 0.05);
+  --shade-08: rgb(31 36 33 / 0.08);
+  --shade-22: rgb(31 36 33 / 0.22);
+  --deep-light: #23772f;
+  --deep-dark: #17581f;
+  --deep-glass-94: rgb(29 107 40 / 0.94);
+  --deep-glass-95: rgb(29 107 40 / 0.95);
+  --deep-shadow: rgb(20 70 30 / 0.45);
+  --white-97: rgb(255 255 255 / 0.97);
+  --white-95: rgb(255 255 255 / 0.95);
+  --white-98: rgb(255 255 255 / 0.98);
+  --field-border: #76857a;
+  --danger: #a5362b;
 }
 
 @theme inline {
   --color-primary: var(--brand-primary);
   --color-primary-hover: var(--brand-primary-hover);
-  --color-on-primary: #ffffff;
+  --color-on-primary: var(--white);
   --color-secondary: var(--brand-deep);
   --color-surface: var(--bg-soft-tint);
   --color-line: var(--border-soft);
   --color-ink: var(--text-primary);
   --color-muted: var(--text-muted);
   /* El borde de un campo de formulario necesita 3:1. */
-  --color-field: #76857a;
-  --color-danger: #a5362b;
+  --color-field: var(--field-border);
+  --color-danger: var(--danger);
 }
 
 @theme {
@@ -51,9 +65,14 @@
   --tabbar: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 8.5rem;
   color-scheme: light;
 }
 
@@ -68,7 +87,7 @@ body {
 
 ::selection {
   background: var(--brand-deep);
-  color: #ffffff;
+  color: var(--white);
 }
 
 /* Texto: 400 e interletrado ceñido. Títulos y precios: 500. */
@@ -108,12 +127,12 @@ body {
   }
   /* Cajas sin borde: se separan solo por relleno y elevación. */
   .box {
-    box-shadow: 0 2px 10px rgb(31 36 33 / 0.05);
+    box-shadow: 0 2px 10px var(--shade-05);
     transition: box-shadow 200ms ease;
   }
   @media (hover: hover) {
     .box:hover {
-      box-shadow: 0 6px 18px rgb(31 36 33 / 0.08);
+      box-shadow: 0 6px 18px var(--shade-08);
     }
   }
 }
@@ -123,7 +142,7 @@ body {
   outline-offset: 2px;
 }
 .on-dark :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--white);
 }
 
 .no-scrollbar {
@@ -146,7 +165,7 @@ button {
   min-height: 2.75rem;
   border-radius: 1rem;
   border: 1px solid var(--color-field);
-  background: white;
+  background: var(--white);
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
   &[aria-invalid="true"] {
@@ -179,7 +198,7 @@ button {
 }
 
 .bg-secondary {
-  background-image: linear-gradient(160deg, #23772f, #1d6b28 55%, #17581f);
+  background-image: linear-gradient(160deg, var(--deep-light), var(--brand-deep) 55%, var(--deep-dark));
 }
 
 /* ── Barra superior: transparente arriba, verde al desplazarse ── */
@@ -191,50 +210,79 @@ button {
     color 200ms ease,
     border-color 200ms ease;
 }
+/* Inicio: el verde de la barra baja en degradado hasta transparente. */
+.home-tint {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--brand-deep) 4rem, transparent);
+}
+.topbar[data-home="true"][data-scrolled="false"] {
+  color: var(--white);
+  border-bottom-color: transparent;
+}
+.topbar[data-home="true"] :focus-visible {
+  outline-color: var(--white);
+}
+.topbar[data-home="true"][data-scrolled="false"] [data-testid="cart-count"] {
+  background: var(--white);
+  color: var(--brand-deep);
+}
+/* El buscador queda fijo bajo la barra y toma su mismo verde al desplazarse. */
+.search-dock {
+  transition: background-color 200ms ease;
+}
+body:has(.topbar[data-scrolled="true"]) .search-dock {
+  background: var(--brand-deep);
+  box-shadow: 0 0 0 100vmax var(--brand-deep);
+  clip-path: inset(0 -100vmax);
+}
 .topbar[data-scrolled="true"] {
-  color: #fff;
-  background-color: rgb(29 107 40 / 0.94);
+  color: var(--white);
+  background-color: var(--deep-glass-94);
   border-bottom-color: transparent;
   backdrop-filter: blur(20px) saturate(180%);
 }
 .topbar[data-scrolled="true"] :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--white);
 }
 .topbar [data-testid="cart-count"] {
   background: var(--brand-deep);
-  color: #fff;
+  color: var(--white);
 }
 .topbar[data-scrolled="true"] [data-testid="cart-count"] {
-  background: #fff;
+  background: var(--white);
   color: var(--brand-deep);
 }
 
 /* ── Materiales translúcidos: solo para la capa flotante ────── */
 .glass-brand {
-  color: #fff;
-  background: rgb(29 107 40 / 0.95);
+  color: var(--white);
+  background: var(--deep-glass-95);
   backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 10px 30px -12px rgb(20 70 30 / 0.45);
+  box-shadow: 0 10px 30px -12px var(--deep-shadow);
 }
 .glass-light {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.95));
+  background: linear-gradient(180deg, var(--white-97), var(--white-95));
   backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 2px 10px rgb(31 36 33 / 0.05), 0 10px 30px -10px rgb(31 36 33 / 0.22);
+  box-shadow: 0 2px 10px var(--shade-05), 0 10px 30px -10px var(--shade-22);
 }
 .glass-sheet {
-  background: rgb(255 255 255 / 0.98);
+  background: var(--white-98);
   backdrop-filter: blur(30px) saturate(180%);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .topbar[data-scrolled="true"],
   .glass-brand {
-    background: #1d6b28;
+    background: var(--brand-deep);
     backdrop-filter: none;
   }
   .glass-light,
   .glass-sheet {
-    background: #fff;
+    background: var(--white);
     backdrop-filter: none;
   }
 }

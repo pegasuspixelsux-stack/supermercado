@@ -12,9 +12,9 @@ test("la tarjeta entera navega; el + agrega sin salir", async ({ page }) => {
     await page.getByRole("button", { name: view }).click();
     await page.waitForTimeout(600);
     // Imagen, título, precio y un hueco de la tarjeta (clic por coordenadas).
-    const targets = [card.locator(".aspect-square"), card.getByRole("heading"), card.locator(".price"), card.locator("p.text-muted")];
+    const targets = [card.locator(".aspect-square"), card.getByRole("heading"), card.locator("p.price"), card.locator("p.text-muted")];
     for (const target of targets) {
-      await card.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
       const box = (await target.boundingBox())!;
       const [x, y] = [box.x + Math.min(box.width / 2, 20), box.y + box.height / 2];
       await page.mouse.click(x, y);
@@ -24,10 +24,10 @@ test("la tarjeta entera navega; el + agrega sin salir", async ({ page }) => {
       await page.waitForTimeout(500); // el historial restaura el desplazamiento
     }
     await card.getByRole("button", { name: "Agregar Manzana roja" }).click();
-    await card.getByLabel("Cantidad de Manzana roja").selectOption("2");
+    await card.getByRole("button", { name: "Agregar Manzana roja" }).click();
     await expect(page).toHaveURL(/\/$/);
   }
-  await expect(page.getByTestId("cart-count").first()).toHaveText("5");
+  await expect(page.getByTestId("cart-count").first()).toHaveText("6");
 
   // Volver conserva la vista, la categoría y el desplazamiento.
   await page.getByRole("button", { name: "Lácteos", exact: true }).click();

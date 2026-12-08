@@ -30,7 +30,8 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
   }, []);
 
   return (
-    <div role="search" className="relative mt-3">
+    <div role="search" className="search-dock sticky top-16 z-20 py-2">
+      <div className="relative">
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
       <input
         ref={input}
@@ -56,6 +57,7 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
           <X aria-hidden className="size-5" />
         </button>
       )}
+      </div>
     </div>
   );
 }

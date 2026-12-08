@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Package, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
+import { Megaphone, Package, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Kpis } from "@/components/admin/Kpis";
+import { OffersTab } from "@/components/admin/OffersTab";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { ProductsTab } from "@/components/admin/ProductsTab";
 import { SettingsTab } from "@/components/admin/SettingsTab";
@@ -18,6 +19,7 @@ const tabs = [
   { id: "users", label: "Usuarios", icon: Users, view: UsersTab },
   { id: "orders", label: "Pedidos", icon: ReceiptText, view: OrdersTab },
   { id: "wholesale", label: "Mayoristas", icon: BadgePercent, view: WholesaleTab },
+  { id: "offers", label: "Ofertas", icon: Megaphone, view: OffersTab },
   { id: "settings", label: "Configuración", icon: Settings, view: SettingsTab },
 ] as const;
 

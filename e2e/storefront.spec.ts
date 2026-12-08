@@ -74,8 +74,8 @@ test("navegación, búsqueda, categorías y vistas", async ({ page, isMobile }) 
   }
 
   const columns = () => catalog.locator("ul").evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(" ").length);
-  expect(await columns()).toBe(isMobile ? 2 : 4);
-  for (const [label, view, count] of [["Vista de lista", "list", isMobile ? 1 : 2], ["Vista grande", "large", 1], ["Vista en cuadrícula", "grid", isMobile ? 2 : 4]] as const) {
+  expect(await columns()).toBe(isMobile ? 2 : 5);
+  for (const [label, view, count] of [["Vista de lista", "list", isMobile ? 1 : 2], ["Vista grande", "large", 1], ["Vista en cuadrícula", "grid", isMobile ? 2 : 5]] as const) {
     await page.getByRole("button", { name: label }).click();
     await expect(catalog.locator("ul")).toHaveAttribute("data-view", view);
     expect(await columns()).toBe(count);

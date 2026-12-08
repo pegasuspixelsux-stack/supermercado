@@ -7,7 +7,7 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.locator("#catalogo button", { hasText: "Agregar" })).toHaveCount(0);
-  await page.getByLabel("Cantidad de Banana").selectOption("3");
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Agregar Banana" }).click();
   await page.getByRole("button", { name: "Agregar Banana" }).click();
   await expect(page.getByTestId("cart-count")).toHaveText("3");
   await expect(page.locator("#catalogo li").first()).toHaveCSS("border-radius", "16px");
@@ -51,7 +51,7 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
     await page.goto("/");
     expect((await page.locator("main").boundingBox())!.width).toBe(1440);
     const columns = await page.locator("#catalogo ul").evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(" ").length);
-    expect(columns).toBe(6);
+    expect(columns).toBe(5);
     await page.screenshot({ path: "test-results/shots/wide-home.png", caret: "initial" });
   }
   expect(errors).toEqual([]);
