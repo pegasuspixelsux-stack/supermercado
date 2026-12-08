@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { Banknote, CreditCard, Wallet } from "lucide-react";
+import { navLinks, store } from "@/data/store";
+import { Logo } from "@/components/Logo";
+
+const payments = [
+  { label: "Débito y crédito", icon: CreditCard },
+  { label: "Mercado Pago", icon: Wallet },
+  { label: "Efectivo", icon: Banknote },
+];
+
+export function Footer() {
+  return (
+    <footer className="on-dark bg-secondary text-surface">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-3">
+        <div>
+          <Logo />
+          <p className="mt-2 max-w-xs text-surface">Tu súper de barrio, con frescos de productores cercanos y envío en el día.</p>
+        </div>
+        <nav aria-label="Pie de página">
+          <h2 className="mb-2 text-surface">Navegación</h2>
+          <ul>
+            {navLinks.map((l) => (
+              <li key={l.href}><Link href={l.href} className="inline-block py-1.5 hover:underline">{l.label}</Link></li>
+            ))}
+            <li><Link href="/login" className="inline-block py-1.5 underline underline-offset-4">Iniciar sesión (Admin)</Link></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 className="mb-2 text-surface">Horarios</h2>
+          {store.hours.map((h) => <p key={h.days}>{h.days}: {h.time}</p>)}
+          <h2 className="mt-5 mb-2 text-surface">Medios de pago</h2>
+          <ul className="flex flex-wrap gap-2">
+            {payments.map(({ label, icon: Icon }) => (
+              <li key={label} className="flex items-center gap-1.5 rounded-lg border border-white/30 px-2.5 py-1.5 text-sm">
+                <Icon aria-hidden className="size-4" />{label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p className="border-t border-white/15 px-4 py-4 text-center text-sm text-surface">
+        © 2026 {store.name}. Sitio de demostración con datos ficticios.
+      </p>
+    </footer>
+  );
+}

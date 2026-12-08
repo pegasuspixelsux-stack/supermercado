@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Un administrador es quien tiene un documento admins/{uid}.
+    // Ese documento se crea a mano en la consola; la app no puede escribirlo.
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Catálogo y configuración pública.
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Descuentos por nivel: no son públicos.
+    match /priceTiers/{level} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Contiene teléfonos y PIN: solo administradores.
+    // El ingreso mayorista debe validarse en una Cloud Function.
+    match /wholesaleClients/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // Cualquier sesión (incluida la anónima) crea sus pedidos en estado Pendiente.
+    // Los precios que envía el navegador no son confiables: recalcularlos en el servidor.
+    match /orders/{id} {
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'Pendiente'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 100;
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Todo lo demás queda denegado.
+  }
+}

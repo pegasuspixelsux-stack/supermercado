@@ -1,0 +1,240 @@
+@import "tailwindcss" source("../");
+
+/* Paleta orgánica FreshBasket. */
+:root {
+  --bg-canvas: #ffffff;
+  --bg-soft-tint: #eef5ec;
+  --border-soft: #dce8d8;
+  --brand-primary: #52a43a;
+  --brand-primary-hover: #438c2e;
+  --brand-deep: #1d6b28;
+  --text-primary: #1f2421;
+  --text-muted: #5f6b63;
+}
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-on-primary: #ffffff;
+  --color-secondary: var(--brand-deep);
+  --color-surface: var(--bg-soft-tint);
+  --color-line: var(--border-soft);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-muted);
+  /* El borde de un campo de formulario necesita 3:1. */
+  --color-field: #76857a;
+  --color-danger: #a5362b;
+}
+
+@theme {
+  --radius-sm: 1rem;
+  --radius-md: 1rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1rem;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
+}
+
+@theme {
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.5;
+}
+
+:root {
+  /* Espacio que ocupa la barra inferior móvil: alto, separación y área segura. */
+  --tabbar: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-optical-sizing: auto;
+  -webkit-tap-highlight-color: transparent;
+  accent-color: var(--brand-deep);
+  caret-color: var(--brand-deep);
+}
+
+::selection {
+  background: var(--brand-deep);
+  color: #ffffff;
+}
+
+/* Texto: 400 e interletrado ceñido. Títulos y precios: 500. */
+@layer base {
+  body {
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  body,
+  p, a, li, dt, dd, label, legend, summary, button, input, select, textarea {
+    letter-spacing: -0.015em;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  h1, h2 {
+    color: var(--text-primary);
+    line-height: 1.15;
+  }
+  :is(h1, h2, h3) :is(a, button, span) {
+    letter-spacing: inherit;
+  }
+  .on-dark :is(h1, h2, h3) {
+    color: inherit;
+  }
+}
+
+@layer components {
+  .price,
+  .price :is(s, span, dt, dd) {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Cajas sin borde: se separan solo por relleno y elevación. */
+  .box {
+    box-shadow: 0 2px 10px rgb(31 36 33 / 0.05);
+    transition: box-shadow 200ms ease;
+  }
+  @media (hover: hover) {
+    .box:hover {
+      box-shadow: 0 6px 18px rgb(31 36 33 / 0.08);
+    }
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-deep);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-field);
+  background: white;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  &[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+}
+
+@utility press {
+  transition:
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 140ms ease;
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+/* ── Verde fresco con texto blanco: 3,2:1, válido en AA solo como texto grande. ── */
+.bg-primary:not(:disabled):not(span) {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.bg-secondary {
+  background-image: linear-gradient(160deg, #23772f, #1d6b28 55%, #17581f);
+}
+
+/* ── Barra superior: transparente arriba, verde al desplazarse ── */
+.topbar {
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-primary);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.topbar[data-scrolled="true"] {
+  color: #fff;
+  background-color: rgb(29 107 40 / 0.94);
+  border-bottom-color: transparent;
+  backdrop-filter: blur(20px) saturate(180%);
+}
+.topbar[data-scrolled="true"] :focus-visible {
+  outline-color: #fff;
+}
+.topbar [data-testid="cart-count"] {
+  background: var(--brand-deep);
+  color: #fff;
+}
+.topbar[data-scrolled="true"] [data-testid="cart-count"] {
+  background: #fff;
+  color: var(--brand-deep);
+}
+
+/* ── Materiales translúcidos: solo para la capa flotante ────── */
+.glass-brand {
+  color: #fff;
+  background: rgb(29 107 40 / 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 10px 30px -12px rgb(20 70 30 / 0.45);
+}
+.glass-light {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.95));
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 2px 10px rgb(31 36 33 / 0.05), 0 10px 30px -10px rgb(31 36 33 / 0.22);
+}
+.glass-sheet {
+  background: rgb(255 255 255 / 0.98);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .topbar[data-scrolled="true"],
+  .glass-brand {
+    background: #1d6b28;
+    backdrop-filter: none;
+  }
+  .glass-light,
+  .glass-sheet {
+    background: #fff;
+    backdrop-filter: none;
+  }
+}
