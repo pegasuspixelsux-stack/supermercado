@@ -6,10 +6,7 @@ import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Package, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useCatalog } from "@/context/CatalogContext";
-import { useData } from "@/context/DataContext";
-import { money } from "@/lib/format";
-import { orderTotal } from "@/lib/order";
+import { Kpis } from "@/components/admin/Kpis";
 import { OrdersTab } from "@/components/admin/OrdersTab";
 import { ProductsTab } from "@/components/admin/ProductsTab";
 import { SettingsTab } from "@/components/admin/SettingsTab";
@@ -28,8 +25,6 @@ export function Dashboard() {
   const { session, ready } = useAuth();
   const router = useRouter();
   const requested = useSearchParams().get("tab");
-  const { products } = useCatalog();
-  const { orders, users } = useData();
   const allowed = session?.role === "Admin";
 
   // Guardia solo de interfaz; con un backend real, validar en el servidor.
@@ -41,13 +36,6 @@ export function Dashboard() {
 
   const tab = tabs.find((t) => t.id === requested) ?? tabs[0];
   const View = tab.view;
-  const kpis = [
-    { label: "Total Ventas", value: money(orders.filter((o) => o.status !== "Cancelado").reduce((s, o) => s + orderTotal(o), 0)) },
-    { label: "Pedidos Pendientes", value: orders.filter((o) => o.status === "Pendiente").length },
-    { label: "Productos Activos", value: products.filter((p) => p.inStock).length },
-    { label: "Usuarios Registrados", value: users.length },
-  ];
-
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-5 md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:gap-6">
       <aside className="md:sticky md:top-20 md:self-start">
@@ -67,7 +55,7 @@ export function Dashboard() {
               aria-current={tab.id === id ? "page" : undefined}
               className="relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1.5 text-xs aria-[current=page]:text-white md:min-h-11 md:flex-none md:flex-row md:justify-start md:gap-2 md:px-3 md:text-sm"
             >
-              {tab.id === id && <motion.span layoutId="admin-tab" transition={{ type: "spring", duration: 0.35, bounce: 0.1 }} className="absolute inset-0 rounded-lg bg-secondary" />}
+              {tab.id === id && <motion.span layoutId="admin-tab" transition={{ type: "spring", duration: 0.35, bounce: 0.1 }} className="absolute inset-0 rounded-lg bg-(--brand-deep)" />}
               <Icon aria-hidden className="relative size-4" />
               <span className="relative">{label}</span>
             </Link>
@@ -76,14 +64,7 @@ export function Dashboard() {
       </aside>
       <main className="min-w-0">
         <h1 className="sr-only">Panel de administración: {tab.label}</h1>
-        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line md:mt-0 lg:grid-cols-4">
-          {kpis.map((k) => (
-            <div key={k.label} className="flex flex-col-reverse justify-end bg-surface p-4">
-              <dt className="text-sm text-muted">{k.label}</dt>
-              <dd className="price text-2xl">{k.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Kpis />
         <View />
       </main>
     </div>

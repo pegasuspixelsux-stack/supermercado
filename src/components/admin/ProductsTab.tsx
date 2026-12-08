@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FileUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { categories, type Product } from "@/data/products";
 import { money, normalize } from "@/lib/format";
 import { Drawer } from "@/components/Drawer";
 import { ProductThumb } from "@/components/ProductThumb";
+import { ImportProducts } from "@/components/admin/ImportProducts";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { button, primaryButton, TabHeader, Toggle } from "@/components/admin/ui";
 
@@ -16,15 +17,21 @@ export function ProductsTab() {
   const [category, setCategory] = useState("Todas");
   const [editing, setEditing] = useState<Product | "new" | null>(null);
   const [confirming, setConfirming] = useState("");
+  const [importing, setImporting] = useState(false);
   const q = normalize(query);
   const rows = products.filter((p) => (category === "Todas" || p.category === category) && normalize(p.name).includes(q));
 
   return (
     <section>
       <TabHeader title="Productos">
+        <div className="flex w-full gap-2 *:flex-1 *:justify-center sm:w-auto sm:*:flex-none">
+        <button type="button" onClick={() => setImporting(true)} className={`${button} box flex items-center gap-2 bg-white text-secondary`}>
+          <FileUp aria-hidden className="size-4" /> Agregar lista
+        </button>
         <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} flex items-center gap-2`}>
           <Plus aria-hidden className="size-4" /> Nuevo Producto
         </button>
+        </div>
       </TabHeader>
       <div className="mb-3 grid gap-2 sm:grid-cols-[1fr_14rem]">
         <input type="search" aria-label="Buscar en productos" placeholder="Buscar producto" value={query} onChange={(e) => setQuery(e.target.value)} className="field" />
@@ -67,6 +74,10 @@ export function ProductsTab() {
       </ul>
       {rows.length === 0 && <p className="rounded-2xl box bg-white p-6 text-center text-muted">Ningún producto coincide con la búsqueda.</p>}
 
+      <Drawer open={importing} onClose={() => setImporting(false)} title="Agregar lista de productos">
+        {/* Se vuelve a montar en cada apertura: sin vista previa vieja. */}
+        {importing && <ImportProducts onDone={() => setImporting(false)} />}
+      </Drawer>
       <Drawer open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "Nuevo producto" : "Editar producto"}>
         <ProductForm product={editing === "new" || editing === null ? undefined : editing} onDone={() => setEditing(null)} />
       </Drawer>

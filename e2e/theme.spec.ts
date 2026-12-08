@@ -128,7 +128,7 @@ test("paleta de tres colores y contraste AA", async ({ page, isMobile }) => {
     await expect(page.getByText("Total Ventas")).toBeVisible();
     await audit(page, `admin-${tab}`);
   }
-  await expect(page.getByRole("button", { name: "Guardar Cambios" })).toHaveCSS("background-color", rgb.primary);
+  await expect(page.getByRole("button", { name: "Guardar Cambios" })).toHaveCSS("background-color", "rgb(29, 107, 40)");
   await page.goto("/dashboard?tab=products");
   await page.getByRole("button", { name: "Nuevo Producto" }).click();
   await page.getByRole("button", { name: "Crear producto" }).click();

@@ -32,7 +32,7 @@ export function LoginScreen() {
       className="grid min-h-screen w-full grid-cols-1 bg-ink bg-cover bg-center md:grid-cols-2"
       style={ready ? { backgroundImage: cssUrl(loginBackgroundUrl) } : undefined}
     >
-      <div data-testid="login-panel" className="flex min-h-screen items-center justify-center bg-white/50 p-4 pb-[calc(var(--tabbar)+6rem)] backdrop-blur-md sm:p-10 sm:pb-[calc(var(--tabbar)+6rem)] md:pb-24">
+      <div data-testid="login-panel" className="flex md:order-last min-h-screen items-center justify-center bg-white/50 p-4 pb-[calc(var(--tabbar)+6rem)] backdrop-blur-md sm:p-10 sm:pb-[calc(var(--tabbar)+6rem)] md:pb-24">
         <div className="w-full max-w-md rounded-3xl box bg-white/95 p-6">
           <Link href="/" className={link}>
             <ArrowLeft aria-hidden className="size-5" /> Volver al sitio

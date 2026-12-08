@@ -69,11 +69,11 @@ export function SettingsTab() {
           className="grid aspect-video max-w-lg grid-cols-2 overflow-hidden rounded-xl bg-ink bg-cover bg-center"
           style={{ backgroundImage: cssUrl(draft) }}
         >
-          <div className="flex flex-col justify-center gap-[6%] bg-white/50 px-[12%] backdrop-blur-sm">
-            <span className="h-2 w-3/4 rounded bg-secondary" />
+          <div className="order-last flex flex-col justify-center gap-[6%] bg-white/50 px-[12%] backdrop-blur-sm">
+            <span className="h-2 w-3/4 rounded bg-(--brand-deep)" />
             <span className="h-4 rounded border border-field bg-white" />
             <span className="h-4 rounded border border-field bg-white" />
-            <span className="h-4 rounded bg-primary" />
+            <span className="h-4 rounded bg-(--brand-deep)" />
           </div>
           <div />
         </div>
