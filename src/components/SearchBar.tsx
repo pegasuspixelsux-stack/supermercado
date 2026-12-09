@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
 
-const ID = "buscar";
 let pending = false;
 
+/** Hay dos buscadores (móvil arriba, escritorio bajo el banner); se enfoca el que se ve. */
 export function focusSearch() {
-  const input = document.getElementById(ID);
+  const input = [...document.querySelectorAll<HTMLInputElement>("input[data-home-search]")].find((el) => el.offsetParent !== null);
   window.scrollTo({ top: 0 });
   input?.focus({ preventScroll: true });
 }
@@ -17,7 +17,7 @@ export function requestSearch() {
   pending = true;
 }
 
-export function SearchBar({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SearchBar({ value, onChange, variant }: { value: string; onChange: (v: string) => void; variant: "mobile" | "desktop" }) {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -30,12 +30,12 @@ export function SearchBar({ value, onChange }: { value: string; onChange: (v: st
   }, []);
 
   return (
-    <div role="search" className="search-dock sticky top-16 z-20 py-2">
+    <div role="search" className={variant === "mobile" ? "search-dock sticky top-16 z-20 py-2 md:hidden" : "hidden min-w-64 flex-1 md:block"}>
       <div className="relative">
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
       <input
         ref={input}
-        id={ID}
+        data-home-search
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}

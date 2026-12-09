@@ -6,6 +6,7 @@ import { useData } from "@/context/DataContext";
 import { digits, money, when } from "@/lib/format";
 import { orderTotal } from "@/lib/order";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WholesaleReport } from "@/components/WholesaleReport";
 
 export function MyOrders() {
   const { session, ready } = useAuth();
@@ -17,6 +18,7 @@ export function MyOrders() {
   return (
     <main className="mx-auto min-h-[60dvh] max-w-[1440px] px-4 py-8">
       <h1 className="text-3xl">Mis pedidos</h1>
+      <WholesaleReport />
       {!ready ? (
         <p className="mt-4 text-muted">Cargando…</p>
       ) : mine.length === 0 ? (

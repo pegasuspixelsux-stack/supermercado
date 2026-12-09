@@ -14,7 +14,9 @@ import { digits, money } from "@/lib/format";
 import { orderTotal, whatsappUrl } from "@/lib/order";
 import type { Order } from "@/lib/types";
 import { Drawer } from "@/components/Drawer";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductThumb } from "@/components/ProductThumb";
+import { QuickOrder } from "@/components/QuickOrder";
 
 export function CartDrawer() {
   const { panel, close } = useUI();
@@ -37,6 +39,8 @@ function CartContents() {
   const [form, setForm] = useState({ name: customer?.name ?? "", phone: customer?.phone ?? "", address: "", notes: "" });
   const [errors, setErrors] = useState<Partial<Record<"name" | "phone" | "address", string>>>({});
   const [placed, setPlaced] = useState<Order | null>(null);
+  // Vive acá porque el panel pasa de "vacío" a "con productos" al cargar favoritos.
+  const [quickMessage, setQuickMessage] = useState("");
 
   if (placed) {
     return (
@@ -62,11 +66,14 @@ function CartContents() {
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+      <div className="flex flex-1 flex-col overflow-y-auto">
+        <QuickOrder message={quickMessage} onMessage={setQuickMessage} />
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
         <ShoppingBasket aria-hidden strokeWidth={1.4} className="size-14 text-secondary" />
         <p className="font-display text-xl font-medium">Tu carrito está vacío</p>
         <p className="text-muted">Sumá productos con el botón + y aparecen acá.</p>
         <Link href="/#catalogo" onClick={close} className={primary}>Ver productos</Link>
+        </div>
       </div>
     );
   }
@@ -118,7 +125,9 @@ function CartContents() {
 
   return (
     <form noValidate onSubmit={checkout} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <QuickOrder message={quickMessage} onMessage={setQuickMessage} />
+        <div className="px-4">
         <ul className="relative">
           <AnimatePresence initial={false} mode="popLayout">
             {lines.map(({ key, product, option, quantity, unitPrice, retailUnitPrice }) => (
@@ -131,15 +140,18 @@ function CartContents() {
                 transition={{ type: "spring", duration: 0.35, bounce: 0 }}
                 className="flex w-full gap-3 border-b border-line py-3"
               >
-                <ProductThumb product={product} className="size-16" />
+                <ProductThumb product={product} className="size-16" eager />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="leading-snug">
                       {product.name} <span className="block text-sm font-normal text-muted">{option.label}</span>
                     </p>
-                    <button type="button" onClick={() => setQuantity(key, 0)} aria-label={`Quitar ${product.name}`} className="press grid size-10 shrink-0 place-items-center text-danger">
-                      <Trash2 aria-hidden className="size-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center">
+                      <FavoriteButton productKey={key} name={product.name} quantity={quantity} className="size-10! bg-transparent! shadow-none!" />
+                      <button type="button" onClick={() => setQuantity(key, 0)} aria-label={`Quitar ${product.name}`} className="press grid size-10 shrink-0 place-items-center text-danger">
+                        <Trash2 aria-hidden className="size-4" />
+                      </button>
+                    </div>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center rounded-xl box">
@@ -173,6 +185,7 @@ function CartContents() {
             </div>
           </div>
         </fieldset>
+        </div>
       </div>
 
       <div className="border-t border-line bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

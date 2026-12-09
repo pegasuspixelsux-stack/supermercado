@@ -11,9 +11,10 @@ import { useUI } from "@/context/UIContext";
 import { useWholesale } from "@/context/WholesaleContext";
 import { categoryDescriptions, type Product } from "@/data/products";
 import { money } from "@/lib/format";
-import { buyOptions, optionPrice } from "@/lib/options";
+import { buyOptions, cartKey, optionPrice } from "@/lib/options";
 import { persisted, useHydrated } from "@/lib/persisted";
 import { Price, ProductCard } from "@/components/ProductCard";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductThumb } from "@/components/ProductThumb";
 
 type HistoryEntries = { currentEntry: { index: number }; entries: () => { index: number; url: string | null }[] };
@@ -82,7 +83,7 @@ function Detail({ product }: { product: Product }) {
         <ArrowLeft aria-hidden className="size-5" /> Volver al catálogo
       </Link>
       <div className="grid gap-5 md:grid-cols-2">
-        <ProductThumb product={product} className="box w-full self-start" iconClass="size-2/5" />
+        <ProductThumb product={product} className="box w-full self-start" iconClass="size-2/5" eager />
         <div>
           <p className="w-fit rounded-2xl bg-surface px-3 py-1 text-sm text-secondary">{product.category}</p>
           <h1 className="mt-2 text-3xl font-semibold">{product.name}</h1>
@@ -137,6 +138,7 @@ function Detail({ product }: { product: Product }) {
                   <span data-testid="detail-quantity" className="w-8 text-center tabular-nums">{quantity}</span>
                   <button type="button" aria-label="Sumar cantidad" onClick={() => setQuantity(Math.min(99, quantity + 1))} className="press grid size-12 place-items-center"><Plus aria-hidden className="size-4" /></button>
                 </div>
+                <FavoriteButton productKey={cartKey(product.id, option.id)} name={product.name} quantity={quantity} className="w-full! rounded-2xl! gap-2 text-sm" />
                 <button
                   type="button"
                   onClick={() => {

@@ -16,6 +16,7 @@
   --shade-22: rgb(31 36 33 / 0.22);
   --deep-light: #23772f;
   --deep-dark: #17581f;
+  --sun: #ffd43b;
   --deep-glass-94: rgb(29 107 40 / 0.94);
   --deep-glass-95: rgb(29 107 40 / 0.95);
   --deep-shadow: rgb(20 70 30 / 0.45);
@@ -284,5 +285,13 @@ body:has(.topbar[data-scrolled="true"]) .search-dock {
   .glass-sheet {
     background: var(--white);
     backdrop-filter: none;
+  }
+}
+
+/* Imprimir el informe: solo el contenido de la página, sin barras ni controles. */
+@media print {
+  #page > :not(main),
+  .no-print {
+    display: none !important;
   }
 }

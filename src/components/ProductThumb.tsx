@@ -13,8 +13,10 @@ export const icons: Record<IconKey, LucideIcon> = {
   nut: Nut, box: Package,
 };
 
-export function ProductThumb({ product, className = "", iconClass = "size-1/2" }: {
+export function ProductThumb({ product, className = "", iconClass = "size-1/2", eager = false }: {
   product: Product;
+  /** Para lo que se ve sin scrollear: evita que la imagen más grande cargue tarde. */
+  eager?: boolean;
   className?: string;
   iconClass?: string;
 }) {
@@ -23,7 +25,7 @@ export function ProductThumb({ product, className = "", iconClass = "size-1/2" }
   return (
     <div className={`relative grid aspect-square shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-secondary ${className}`}>
       {image ? (
-        <Image src={image} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+        <Image src={image} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" loading={eager ? "eager" : undefined} className="object-cover" />
       ) : (
         <Icon aria-hidden strokeWidth={1.4} className={iconClass} />
       )}

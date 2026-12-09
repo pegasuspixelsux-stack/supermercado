@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Banknote, CreditCard, Wallet } from "lucide-react";
 import { navLinks, store } from "@/data/store";
+import { FooterBottom } from "@/components/FooterBottom";
 import { Logo } from "@/components/Logo";
+import { SocialLinks } from "@/components/SocialLinks";
 
 const payments = [
   { label: "Débito y crédito", icon: CreditCard },
@@ -16,13 +18,16 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-2 max-w-xs text-surface">Tu súper de barrio, con frescos de productores cercanos y envío en el día.</p>
+          <SocialLinks />
         </div>
         <nav aria-label="Pie de página">
           <h2 className="mb-2 text-surface">Navegación</h2>
-          <ul>
+          <ul className="grid grid-cols-2 gap-x-4 md:block">
             {navLinks.map((l) => (
               <li key={l.href}><Link href={l.href} className="inline-block py-1.5 hover:underline">{l.label}</Link></li>
             ))}
+            <li><Link href="/privacidad" className="inline-block py-1.5 hover:underline">Política de privacidad</Link></li>
+            <li><Link href="/datos" className="inline-block py-1.5 hover:underline">Recolección de datos</Link></li>
             <li><a href="/productos/creditos.txt" className="inline-block py-1.5 hover:underline">Créditos de las fotos</a></li>
             <li><Link href="/login" className="inline-block py-1.5 underline underline-offset-4">Iniciar sesión (Admin)</Link></li>
           </ul>
@@ -40,9 +45,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-white/15 px-4 py-4 text-center text-sm text-surface">
-        © 2026 {store.name}. Sitio de demostración con datos ficticios.
-      </p>
+      <FooterBottom />
     </footer>
   );
 }

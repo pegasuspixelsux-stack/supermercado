@@ -13,14 +13,17 @@ export const store = {
   email: "hola@supermercado.example",
   /** Número en formato internacional (solo dígitos). Vacío: WhatsApp deja elegir el contacto. */
   whatsapp: "",
+  /** Páginas de ejemplo: reemplazar por las cuentas reales de la tienda. */
+  social: { instagram: "https://www.instagram.com/", facebook: "https://www.facebook.com/" },
   minimumOrder: 500,
   freeDeliveryFrom: 2000,
   deliveryFee: 150,
 };
 
 export const navLinks = [
-  { href: "/#catalogo", label: "Catálogo", short: "Catálogo" },
   { href: "/#ofertas", label: "Ofertas", short: "Ofertas" },
+  { href: "/#catalogo", label: "Catálogo", short: "Catálogo" },
+  { href: "/#informacion", label: "Información de compra", short: "Información" },
   { href: "/#nosotros", label: "Nosotros", short: "Nosotros" },
   { href: "/#preguntas", label: "Preguntas Frecuentes", short: "Preguntas" },
   { href: "/#contacto", label: "Contacto", short: "Contacto" },

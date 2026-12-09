@@ -16,8 +16,9 @@ const strayColors = (page: Page) =>
       const max = Math.max(r, g, b), chroma = max - Math.min(r, g, b);
       if (a < 20 || chroma < 40) return;
       const hue = ((max === r ? (g - b) / chroma : max === g ? 2 + (b - r) / chroma : 4 + (r - g) / chroma) * 60 + 360) % 360;
-      const green = hue > 95 && hue < 145, error = hue < 10 || hue > 355;
-      if (!green && !error) stray.add(`${value} en <${where.tagName.toLowerCase()} class="${where.getAttribute("class")}">`);
+      // El amarillo solo marca la página activa del menú lateral del panel (pedido del dueño).
+      const green = hue > 95 && hue < 145, error = hue < 10 || hue > 355, sun = hue > 42 && hue < 54;
+      if (!green && !error && !sun) stray.add(`${value} en <${where.tagName.toLowerCase()} class="${where.getAttribute("class")}">`);
     };
     for (const el of document.querySelectorAll("body, body *")) {
       if (el.closest("nextjs-portal") || !el.getClientRects().length) continue;
@@ -123,9 +124,9 @@ test("paleta de tres colores y contraste AA", async ({ page, isMobile }) => {
   await page.getByRole("button", { name: "Entrar como Admin" }).click();
   await expect(page).toHaveURL(/dashboard/);
 
-  for (const tab of ["products", "users", "orders", "wholesale", "settings"]) {
+  for (const tab of ["products", "users", "orders", "pipeline", "fleet", "wholesale", "tiers", "reports", "settings"]) {
     await page.goto(`/dashboard?tab=${tab}`);
-    await expect(page.getByText("Total Ventas")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Panel de administración/ })).toBeAttached();
     await audit(page, `admin-${tab}`);
   }
   await expect(page.getByRole("button", { name: "Guardar Cambios" })).toHaveCSS("background-color", "rgb(29, 107, 40)");

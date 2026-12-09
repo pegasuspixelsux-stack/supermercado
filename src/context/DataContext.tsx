@@ -11,15 +11,17 @@ export const usersStore = persisted<User[]>("users", seedUsers);
 const ownOrderIds = persisted<string[]>("own-orders", []);
 
 const actions = {
-  placeOrder(input: Omit<Order, "id" | "status" | "createdAt">): Order {
+  placeOrder(input: Omit<Order, "id" | "status" | "createdAt">, own = true): Order {
     const next = Math.max(1000, ...orders.get().map((o) => Number(o.id.slice(3)) || 0)) + 1;
     const order: Order = { ...input, id: `SD-${next}`, status: "Pendiente", createdAt: new Date().toISOString() };
     orders.set((all) => [order, ...all]);
-    ownOrderIds.set((ids) => [order.id, ...ids]);
+    if (own) ownOrderIds.set((ids) => [order.id, ...ids]);
     return order;
   },
   setStatus: (id: string, status: OrderStatus) =>
     orders.set((all) => all.map((o) => (o.id === id ? { ...o, status } : o))),
+  setDriver: (id: string, driverId: string | undefined) =>
+    orders.set((all) => all.map((o) => (o.id === id ? { ...o, driverId } : o))),
   addUser: (user: Omit<User, "id">) => usersStore.set((all) => [...all, { ...user, id: crypto.randomUUID() }]),
   toggleUser: (id: string) =>
     usersStore.set((all) => all.map((u) => (u.id === id ? { ...u, active: !u.active } : u))),

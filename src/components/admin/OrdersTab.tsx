@@ -6,6 +6,7 @@ import { money, when } from "@/lib/format";
 import { itemsTotal, orderTotal } from "@/lib/order";
 import { orderStatuses, type Order, type OrderStatus } from "@/lib/types";
 import { Drawer } from "@/components/Drawer";
+import { PhoneOrder } from "@/components/admin/PhoneOrder";
 import { statusTone } from "@/components/StatusBadge";
 import { button, TabHeader } from "@/components/admin/ui";
 
@@ -26,11 +27,14 @@ function StatusSelect({ order }: { order: Order }) {
 export function OrdersTab() {
   const { orders } = useData();
   const [openId, setOpenId] = useState("");
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const detail = orders.find((o) => o.id === openId);
 
   return (
     <section>
-      <TabHeader title="Pedidos" />
+      <TabHeader title="Pedidos">
+        <button type="button" onClick={() => setPhoneOpen(true)} className={`${button} bg-(--brand-deep) text-white hover:brightness-110`}>Pedido telefónico</button>
+      </TabHeader>
       <ul className="grid gap-2 min-[85rem]:grid-cols-2">
         {orders.map((o) => (
           <li key={o.id} data-testid={`order-${o.id}`} className="rounded-2xl box bg-white p-4">
@@ -39,7 +43,7 @@ export function OrdersTab() {
               <p className="price text-lg">{money(orderTotal(o))}</p>
             </div>
             <p className="">{o.customer} <span className="font-normal text-muted">{o.phone}</span></p>
-            {o.wholesale && <p className="text-sm text-secondary">Mayorista: {o.wholesale.name}, {o.wholesale.tierName}</p>}
+            {o.wholesale && <p className="text-sm text-secondary">Mayorista: {o.wholesale.name}, {o.wholesale.tierName}{o.channel === "phone" ? ", por teléfono" : ""}</p>}
             <p className="truncate text-sm text-muted">{o.items.map((i) => `${i.quantity} x ${i.name}`).join(", ")}</p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <StatusSelect order={o} />
@@ -48,6 +52,10 @@ export function OrdersTab() {
           </li>
         ))}
       </ul>
+
+      <Drawer open={phoneOpen} onClose={() => setPhoneOpen(false)} title="Pedido telefónico">
+        {phoneOpen && <PhoneOrder onDone={() => setPhoneOpen(false)} />}
+      </Drawer>
 
       <Drawer open={Boolean(detail)} onClose={() => setOpenId("")} title={`Pedido ${openId}`}>
         {detail && (

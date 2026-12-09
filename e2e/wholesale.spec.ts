@@ -60,6 +60,7 @@ test("acceso mayorista, precios por nivel y panel", async ({ page, isMobile }) =
   await row.getByRole("button", { name: /Mostrar PIN/ }).click();
   await expect(row).toContainText("PIN 1234");
   await page.getByLabel("Nivel de Kiosco La Prueba").selectOption("5");
+  await page.goto("/dashboard?tab=tiers");
   await page.getByLabel("Descuento de Bebidas en nivel 5").fill("50");
   await page.goto("/");
   await expect(card).toContainText("$U 78");

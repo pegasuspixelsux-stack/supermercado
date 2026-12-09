@@ -43,9 +43,9 @@ export function ProductsTab() {
 
       {/* Una sola lista: tarjetas en móvil, filas tipo tabla desde lg. */}
       <ul className="space-y-2 lg:space-y-0 lg:divide-y lg:divide-line lg:rounded-2xl lg:bg-white">
-        {rows.map((p) => (
+        {rows.map((p, index) => (
           <li key={p.id} data-testid="admin-product" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl box bg-white p-3 lg:flex-nowrap lg:rounded-none lg:bg-transparent">
-            <ProductThumb product={p} className="size-12" />
+            <ProductThumb product={p} className="size-12" eager={index < 4} />
             <div className="min-w-0 flex-1">
               <p className="">{p.name}</p>
               <p className="text-sm text-muted">{p.category}, {p.unit}</p>

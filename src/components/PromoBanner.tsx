@@ -32,8 +32,8 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
       onBlur={() => setHeld(false)}
-      // Cuadrado en móvil con el texto abajo a la izquierda. El fondo oscuro cubre la carga de la foto.
-      className="on-dark box relative isolate mt-1 flex aspect-square flex-col justify-end overflow-hidden rounded-3xl bg-ink p-5 text-white sm:aspect-auto sm:min-h-96 sm:p-8"
+      // 2:1 en móvil con el texto abajo a la izquierda. El fondo oscuro cubre la carga de la foto.
+      className="on-dark box relative isolate mt-1 flex aspect-[2/1] flex-col justify-end overflow-hidden rounded-3xl bg-ink p-5 text-white sm:aspect-auto sm:min-h-96 sm:p-8 md:aspect-[3/1]"
     >
       {offers.map((o, i) => (
         <Image
@@ -50,14 +50,14 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
       {/* Velo oscuro: asegura el contraste del texto blanco sobre cualquier foto. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/70 via-35% to-transparent to-70%" />
 
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
         <div className="max-w-xl">
-          <h1 id="promo-titulo" className="text-3xl text-white sm:text-4xl">{offer.title}</h1>
-          <p className="mt-2">
+          <h1 id="promo-titulo" className="text-xl text-white sm:text-4xl">{offer.title}</h1>
+          <p className="mt-2 hidden sm:block">
             {offer.text} Envío gratis desde <span className="whitespace-nowrap">{money(store.freeDeliveryFrom)}</span>.
           </p>
         </div>
-        <button type="button" onClick={() => onShop(offer.category)} className="press min-h-12 shrink-0 rounded-2xl bg-primary px-6 text-on-primary hover:bg-primary-hover">
+        <button type="button" onClick={() => onShop(offer.category)} className="press min-h-11 shrink-0 rounded-2xl bg-primary px-5 sm:min-h-12 sm:px-6 text-on-primary hover:bg-primary-hover">
           Ver ofertas
         </button>
       </div>

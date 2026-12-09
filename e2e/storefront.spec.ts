@@ -157,6 +157,7 @@ test("carrito, pedido y gestión del panel", async ({ page, isMobile }) => {
   await expect(page.getByText("Productos Activos")).toBeVisible();
   if (isMobile) await expect(quickNav(page)).toBeVisible();
   await noOverflow(page);
+  await page.goto("/dashboard?tab=products");
   await shot(page, "admin-products");
 
   await page.getByRole("button", { name: "Nuevo Producto" }).click();
@@ -201,7 +202,7 @@ test("carrito, pedido y gestión del panel", async ({ page, isMobile }) => {
   const row = page.getByTestId("order-SD-1004");
   await expect(row).toContainText("Comprador Prueba");
   await row.getByRole("combobox").selectOption("Preparando");
-  await expect(page.getByText("Pedidos Pendientes").locator("..")).toContainText("1");
+  await expect(page.getByText("Pedidos Pendientes").locator("../..")).toContainText("1");
   await row.getByRole("button", { name: "Ver detalle" }).click();
   const detail = page.getByRole("dialog", { name: "Pedido SD-1004" });
   await expect(detail).toContainText("Timbre 2");

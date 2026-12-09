@@ -85,8 +85,8 @@ export function Catalog({ query, category, onReset }: { query: string; category:
       ) : (
         <ul data-view={view} className={`relative grid gap-3 ${layouts[view]}`}>
           <AnimatePresence initial={false} mode="popLayout">
-            {visible.slice((page - 1) * size, page * size).map((product) => (
-              <ProductCard key={product.id} product={product} view={view} />
+            {visible.slice((page - 1) * size, page * size).map((product, index) => (
+              <ProductCard key={product.id} product={product} view={view} eager={index < 5} />
             ))}
           </AnimatePresence>
         </ul>

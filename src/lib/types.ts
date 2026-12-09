@@ -13,6 +13,10 @@ export type Order = {
   delivery: number;
   status: OrderStatus;
   createdAt: string;
+  /** "phone" si lo cargó una persona de la tienda a pedido del cliente. */
+  channel?: "web" | "phone";
+  /** Repartidor asignado (id en drivers). */
+  driverId?: string;
   /** Presente si el pedido lo hizo un mayorista, con el nivel aplicado. */
   wholesale?: { clientId: string; name: string; level: number; tierName: string };
 };
