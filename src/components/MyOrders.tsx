@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LoginLink } from "@/components/LoginLink";
 import { useAuth } from "@/context/AuthContext";
 import { useData } from "@/context/DataContext";
 import { digits, money, when } from "@/lib/format";
@@ -25,7 +26,7 @@ export function MyOrders() {
         <div className="mt-4 rounded-2xl box bg-white p-6 text-center">
           <p className="">Todavía no tenés pedidos en este dispositivo.</p>
           <Link href="/#catalogo" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-primary text-on-primary hover:bg-primary-hover px-5">Ver productos</Link>
-          {!session && <p className="mt-3"><Link href="/login" className=" text-secondary underline underline-offset-4">Ingresá para ver tu historial</Link></p>}
+          {!session && <p className="mt-3"><LoginLink className="min-h-11 text-secondary underline underline-offset-4">Ingresá para ver tu historial</LoginLink></p>}
         </div>
       ) : (
         <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

@@ -11,8 +11,9 @@ import { useUI } from "@/context/UIContext";
 import { useWholesale } from "@/context/WholesaleContext";
 import { categoryDescriptions, type Product } from "@/data/products";
 import { money } from "@/lib/format";
+import { guest } from "@/lib/guest";
 import { buyOptions, cartKey, optionPrice } from "@/lib/options";
-import { persisted, useHydrated } from "@/lib/persisted";
+import { useHydrated } from "@/lib/persisted";
 import { Price, ProductCard } from "@/components/ProductCard";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductThumb } from "@/components/ProductThumb";
@@ -29,9 +30,6 @@ function backToCatalog(event: React.MouseEvent) {
   event.preventDefault();
   window.history.go(home.index - here);
 }
-
-/** El visitante eligió comprar sin cuenta. */
-const guest = persisted<boolean>("guest-checkout", false);
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();

@@ -1,20 +1,38 @@
 "use client";
 
-import { Suspense } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useUI } from "@/context/UIContext";
 import { BottomNav } from "@/components/BottomNav";
 import { CartBar } from "@/components/CartBar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { NavDrawer } from "@/components/NavDrawer";
 import { adminNavOpen } from "@/lib/adminNav";
 import { TopNav } from "@/components/TopNav";
-import { WholesaleModal } from "@/components/WholesaleModal";
+import { LoginModal } from "@/components/LoginModal";
+import { WholesaleRequestModal } from "@/components/WholesaleRequestModal";
 
-/** El login ocupa toda la pantalla y tiene su propio enlace "Volver al sitio". */
 function Header() {
   const pathname = usePathname();
-  return pathname === "/login" ? null : <TopNav home={pathname === "/"} dashboard={pathname === "/dashboard"} />;
+  return <TopNav home={pathname === "/"} dashboard={pathname === "/dashboard"} />;
+}
+
+/** Los enlaces con ?ingresar=1 (por ejemplo el viejo /login) abren el inicio de sesión sobre la portada. */
+function LoginTrigger() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { session, ready } = useAuth();
+  const { openLogin } = useUI();
+  const asked = params.has("ingresar");
+  useEffect(() => {
+    if (!asked || !ready) return;
+    if (session?.role !== "Admin") openLogin(params.get("ingresar") === "admin" ? "admin" : "cliente");
+    router.replace(pathname);
+  }, [asked, ready, session, openLogin, router, pathname]);
+  return null;
 }
 
 /** En el panel el menú lateral ocupa toda la altura y la barra superior queda a su derecha. */
@@ -28,7 +46,6 @@ function AdminOffset() {
 function BarSpacer() {
   const { count } = useCart();
   const pathname = usePathname();
-  if (pathname === "/login") return null;
   // En la portada ese espacio lo pone el relleno del pie de página, para que el verde siga sin corte.
   if (pathname === "/") return null;
   return <div aria-hidden className={count > 0 ? "h-[calc(var(--tabbar)+5rem)] md:h-24" : "h-[var(--tabbar)] md:h-0"} />;
@@ -42,6 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div id="page">
         <Suspense>
           <AdminOffset />
+          <LoginTrigger />
         </Suspense>
         <Suspense fallback={<div className="h-16" />}>
           <Header />
@@ -57,7 +75,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <CartDrawer />
       <NavDrawer />
-      <WholesaleModal />
+      <LoginModal />
+      <WholesaleRequestModal />
     </>
   );
 }

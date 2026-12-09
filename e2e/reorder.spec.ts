@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 test("favoritos, último pedido, pedido telefónico e informe", async ({ page, isMobile }) => {
   test.skip(isMobile, "El flujo se prueba en escritorio.");
   await page.goto("/");
-  await page.getByRole("button", { name: "Acceso Mayorista" }).click();
-  const modal = page.getByRole("dialog", { name: "Acceso Mayorista" });
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+  const modal = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await modal.getByRole("button", { name: "Cuenta mayorista", exact: true }).click();
   await modal.getByRole("button", { name: "Probar cuenta Mayorista Demo" }).click();
   await modal.getByRole("button", { name: "Ingresar" }).click();
   await expect(modal).toBeHidden();

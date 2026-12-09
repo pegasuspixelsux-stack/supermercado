@@ -6,7 +6,7 @@ const metrics = [
 
 export function About() {
   return (
-    <section id="nosotros" aria-labelledby="nosotros-titulo" className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center">
+    <section id="nosotros" aria-labelledby="nosotros-titulo" className="mt-16 grid grid-cols-1 gap-8 md:mx-auto md:max-w-[1200px] md:grid-cols-2 md:items-center">
       <div className="max-w-prose space-y-3">
         <h2 id="nosotros-titulo" className="text-3xl">Sobre Nosotros</h2>
         <p>Empezamos como un almacén de esquina. Crecimos sin dejar de saludar por el nombre a quien entra.</p>

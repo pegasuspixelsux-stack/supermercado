@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { Menu, ShoppingCart, Store, UserRound } from "lucide-react";
+import { LogOut, Menu, ShoppingCart, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useUI } from "@/context/UIContext";
 import { navLinks } from "@/data/store";
+import { AccessMenu } from "@/components/AccessMenu";
 import { Logo } from "@/components/Logo";
 
 function subscribeScroll(notify: () => void) {
@@ -39,8 +40,8 @@ function useActiveSection(enabled: boolean) {
 export function TopNav({ home = false, dashboard = false }: { home?: boolean; dashboard?: boolean }) {
   const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
   const { count } = useCart();
-  const { openCart, openMenu, openWholesale } = useUI();
-  const { session } = useAuth();
+  const { openCart, openMenu } = useUI();
+  const { session, signOut } = useAuth();
   const active = useActiveSection(home);
 
   return (
@@ -72,16 +73,16 @@ export function TopNav({ home = false, dashboard = false }: { home?: boolean; da
               Hola, <span className="font-medium">{session.name.split(" ")[0]}</span>
             </p>
           )}
-          <button type="button" onClick={openWholesale} aria-label="Acceso Mayorista" className="press hidden size-11 place-items-center rounded-xl hover:bg-current/10 md:grid">
-            <Store aria-hidden className="size-6" />
-          </button>
-          <Link
-            href={session?.role === "Admin" ? "/dashboard" : "/login"}
-            aria-label={session?.role === "Admin" ? "Panel Admin" : session ? "Mi cuenta" : "Iniciar Sesión"}
-            className="press hidden size-11 place-items-center rounded-xl hover:bg-current/10 md:grid"
-          >
-            <UserRound aria-hidden className="size-6" />
-          </Link>
+          <AccessMenu />
+          {session && (
+            <Link
+              href={session.role === "Admin" ? "/dashboard" : "/pedidos"}
+              aria-label={session.role === "Admin" ? "Panel Admin" : "Mis pedidos"}
+              className="press hidden size-11 place-items-center rounded-xl hover:bg-current/10 md:grid"
+            >
+              <UserRound aria-hidden className="size-6" />
+            </Link>
+          )}
           <button
             type="button"
             onClick={openCart}
@@ -102,6 +103,12 @@ export function TopNav({ home = false, dashboard = false }: { home?: boolean; da
               </motion.span>
             )}
           </button>
+          {dashboard && session && (
+            <button type="button" onClick={() => signOut()} aria-label="Cerrar sesión" className="press flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium whitespace-nowrap hover:bg-current/10 md:px-3">
+              <LogOut aria-hidden className="size-5" />
+              <span className="hidden md:inline">Cerrar sesión</span>
+            </button>
+          )}
           <button type="button" onClick={openMenu} aria-label="Abrir menú" className="press grid size-11 place-items-center rounded-xl hover:bg-current/10 md:hidden">
             <Menu aria-hidden className="size-6" />
           </button>

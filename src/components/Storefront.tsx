@@ -47,9 +47,6 @@ export function Storefront() {
           }}
         />
         </div>
-        <section id="informacion" aria-label="Información de compra" className="mt-12">
-          <Accordion entries={policies} />
-        </section>
         <About />
         <section id="preguntas" aria-labelledby="preguntas-titulo" className="mt-16 md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-12">
           <div className="mb-4 md:sticky md:top-36">
@@ -58,7 +55,7 @@ export function Storefront() {
               ¿No encontrás lo que buscabas? Escribinos a <a href={`mailto:${store.email}`} className="text-secondary underline underline-offset-4">{store.email}</a> o llamanos al <span className="whitespace-nowrap">{store.phone}</span>. Te respondemos de {store.hours[0].days.toLowerCase()}, {store.hours[0].time}.
             </p>
           </div>
-          <Accordion entries={faqs} />
+          <Accordion entries={[...policies, ...faqs]} />
         </section>
         <Contact />
       </main>

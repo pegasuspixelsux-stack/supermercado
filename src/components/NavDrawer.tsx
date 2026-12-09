@@ -10,7 +10,7 @@ import { Drawer } from "@/components/Drawer";
 const row = "flex items-center gap-3 rounded-xl px-3 py-3 text-lg hover:bg-surface";
 
 export function NavDrawer() {
-  const { panel, close, openWholesale } = useUI();
+  const { panel, close, openWholesale, openLogin } = useUI();
   const { client, signOut } = useWholesale();
   return (
     <Drawer open={panel === "menu"} onClose={close} title="Menú">
@@ -34,9 +34,9 @@ export function NavDrawer() {
           </Link>
         ))}
         <hr className="my-2 border-line" />
-        <Link href="/login" onClick={close} className={row}>
+        <button type="button" onClick={() => openLogin()} className={`${row} w-full text-left`}>
           <LogIn aria-hidden className="size-5 text-secondary" /> Iniciar Sesión
-        </Link>
+        </button>
         <Link href="/dashboard" onClick={close} className={row}>
           <LayoutDashboard aria-hidden className="size-5 text-secondary" /> Panel Admin
         </Link>

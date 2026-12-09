@@ -117,7 +117,7 @@ test("paleta de tres colores y contraste AA", async ({ page, isMobile }) => {
   await audit(page, "orders");
 
   await page.goto("/login");
-  const submit = page.getByRole("button", { name: "Iniciar Sesión" });
+  const submit = page.getByRole("dialog", { name: "Iniciar sesión" }).getByRole("button", { name: "Iniciar Sesión" });
   await expect(submit).toHaveCSS("background-color", rgb.primary);
   await submit.click();
   await audit(page, "login");

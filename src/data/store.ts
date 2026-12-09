@@ -23,7 +23,6 @@ export const store = {
 export const navLinks = [
   { href: "/#ofertas", label: "Ofertas", short: "Ofertas" },
   { href: "/#catalogo", label: "Catálogo", short: "Catálogo" },
-  { href: "/#informacion", label: "Información de compra", short: "Información" },
   { href: "/#nosotros", label: "Nosotros", short: "Nosotros" },
   { href: "/#preguntas", label: "Preguntas Frecuentes", short: "Preguntas" },
   { href: "/#contacto", label: "Contacto", short: "Contacto" },

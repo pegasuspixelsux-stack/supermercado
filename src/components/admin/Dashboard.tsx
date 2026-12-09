@@ -42,7 +42,7 @@ export function Dashboard() {
 
   // Guardia solo de interfaz; con un backend real, validar en el servidor.
   useEffect(() => {
-    if (ready && !allowed) router.replace(session ? "/pedidos" : "/login");
+    if (ready && !allowed) router.replace(session ? "/pedidos" : "/?ingresar=admin");
   }, [ready, allowed, session, router]);
 
   if (!ready || !allowed) return <main className="min-h-[60dvh] p-6 text-muted">Verificando acceso…</main>;

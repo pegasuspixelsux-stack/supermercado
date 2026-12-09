@@ -43,7 +43,8 @@ test("la tarjeta entera navega; el + agrega sin salir", async ({ page }) => {
   // Detalle de un mayorista.
   await page.goto("/producto/gaseosa");
   await page.getByRole("button", { name: "Soy mayorista" }).click();
-  const modal = page.getByRole("dialog", { name: "Acceso Mayorista" });
+  const modal = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await modal.getByRole("button", { name: "Cuenta mayorista", exact: true }).click();
   await modal.getByRole("button", { name: "Probar cuenta Mayorista Demo" }).click();
   await modal.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByText("Ahorrás $U 23 (−15%)")).toBeVisible();

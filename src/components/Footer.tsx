@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Banknote, CreditCard, Wallet } from "lucide-react";
 import { navLinks, store } from "@/data/store";
+import { LoginLink } from "@/components/LoginLink";
 import { FooterBottom } from "@/components/FooterBottom";
 import { Logo } from "@/components/Logo";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -29,7 +30,7 @@ export function Footer() {
             <li><Link href="/privacidad" className="inline-block py-1.5 hover:underline">Política de privacidad</Link></li>
             <li><Link href="/datos" className="inline-block py-1.5 hover:underline">Recolección de datos</Link></li>
             <li><a href="/productos/creditos.txt" className="inline-block py-1.5 hover:underline">Créditos de las fotos</a></li>
-            <li><Link href="/login" className="inline-block py-1.5 underline underline-offset-4">Iniciar sesión (Admin)</Link></li>
+            <li><LoginLink tab="admin" className="inline-block min-h-11 py-1.5 text-left underline underline-offset-4">Iniciar sesión (Admin)</LoginLink></li>
           </ul>
         </nav>
         <div>

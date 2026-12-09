@@ -4,14 +4,24 @@ import { useState } from "react";
 import { Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { useWholesale } from "@/context/WholesaleContext";
 import { tierLevels, type TierLevel, type WholesaleClient } from "@/data/tiers";
-import { digits } from "@/lib/format";
+import { digits, when } from "@/lib/format";
+import { randomPin, requestsStore, type WholesaleRequest } from "@/lib/wholesaleRequests";
 import { Drawer } from "@/components/Drawer";
 import { button, primaryButton, TabHeader, Toggle } from "@/components/admin/ui";
 
 const iconButton = "press grid size-11 place-items-center rounded-xl hover:bg-surface";
 
 export function WholesaleTab() {
-  const { clients, tiers, updateClient, removeClient } = useWholesale();
+  const { clients, tiers, updateClient, removeClient, createClient } = useWholesale();
+  const requests = requestsStore.useValue();
+  const pending = requests.filter((r) => r.status === "Pendiente");
+  const resolved = requests.filter((r) => r.status !== "Pendiente");
+
+  function resolve(request: WholesaleRequest, approve: boolean) {
+    const pin = approve ? randomPin() : undefined;
+    if (pin) createClient({ name: request.name, phone: request.phone, pin, level: tierLevels[0], active: true });
+    requestsStore.set((all) => all.map((r) => (r.id === request.id ? { ...r, status: approve ? "Aprobada" : "Rechazada", pin } : r)));
+  }
   const [editing, setEditing] = useState<WholesaleClient | "new" | null>(null);
   const [shown, setShown] = useState("");
   const [confirming, setConfirming] = useState("");
@@ -23,6 +33,39 @@ export function WholesaleTab() {
           <Plus aria-hidden className="size-4" /> Crear Mayorista
         </button>
       </TabHeader>
+      {requests.length > 0 && (
+        <section aria-label="Solicitudes de cuenta" className="mb-5 rounded-2xl bg-surface p-4">
+          <h3 className="text-lg">Solicitudes de cuenta ({pending.length})</h3>
+          {pending.length === 0 && <p className="text-sm text-muted">No hay solicitudes pendientes.</p>}
+          <ul className="mt-2 space-y-2">
+            {pending.map((r) => (
+              <li key={r.id} data-testid="wholesale-request" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl box bg-white p-3">
+                <div className="min-w-0 flex-1 basis-48">
+                  <p>{r.name}</p>
+                  <p className="text-sm text-muted">{r.phone}{r.email ? `, ${r.email}` : ""}, {when(r.createdAt)}</p>
+                  {r.notes && <p className="text-sm">{r.notes}</p>}
+                </div>
+                <div className="flex gap-1">
+                  <button type="button" onClick={() => resolve(r, true)} className={primaryButton}>Aprobar <span className="sr-only">a {r.name}</span></button>
+                  <button type="button" onClick={() => resolve(r, false)} className={`${button} box`}>Rechazar <span className="sr-only">a {r.name}</span></button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {resolved.length > 0 && (
+            <details className="mt-3">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">Resueltas ({resolved.length})</summary>
+              <ul className="space-y-1 text-sm">
+                {resolved.map((r) => (
+                  <li key={r.id} className="border-t border-line py-1.5">
+                    {r.name}, {r.status.toLowerCase()}{r.pin ? `. PIN asignado: ${r.pin}. Compartilo con el cliente por WhatsApp (nivel 1).` : "."}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
       <ul className="space-y-2">
         {clients.map((c) => (
           <li key={c.id} data-testid="wholesale-client" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl box bg-white p-4">

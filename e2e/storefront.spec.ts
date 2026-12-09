@@ -44,9 +44,10 @@ test("navegación, búsqueda, categorías y vistas", async ({ page, isMobile }) 
     await expect(quickNav(page).getByRole("listitem")).toHaveCount(5);
     await menu.click();
     const drawer = page.getByRole("dialog", { name: "Menú" });
-    for (const name of ["Catálogo", "Ofertas", "Nosotros", "Preguntas Frecuentes", "Contacto", "Iniciar Sesión", "Panel Admin"]) {
+    for (const name of ["Catálogo", "Ofertas", "Nosotros", "Preguntas Frecuentes", "Contacto", "Panel Admin"]) {
       await expect(drawer.getByRole("link", { name })).toBeVisible();
     }
+    await expect(drawer.getByRole("button", { name: "Iniciar Sesión" })).toBeVisible();
     await drawer.getByRole("link", { name: "Contacto" }).click();
     await expect(drawer).toBeHidden();
     await expect(page.getByRole("heading", { name: "Contacto", exact: true })).toBeInViewport();
@@ -127,7 +128,7 @@ test("carrito, pedido y gestión del panel", async ({ page, isMobile }) => {
   }
   await shot(page, "cart-bar");
 
-  await page.goto("/login");
+  await page.goto("/pedidos");
   await expect(bar).toBeVisible();
   if (isMobile) await expect(quickNav(page)).toBeVisible();
 
@@ -212,76 +213,77 @@ test("carrito, pedido y gestión del panel", async ({ page, isMobile }) => {
   await shot(page, "admin-orders");
 });
 
-test("login: diseño, recordar usuario, recuperar y volver", async ({ page, isMobile }) => {
+test("login: una sola ventana con invitado, mayorista y administración oculta", async ({ page }) => {
+  // No hay página de login: /dashboard sin sesión vuelve a la portada con la ventana en "Administración".
   await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/login/);
-  const screen = page.getByTestId("login-screen");
-  await expect(screen).toHaveCSS("background-image", /gondola\.jpg/);
-  const panel = page.getByTestId("login-panel");
-  await expect(panel).toHaveCSS("background-color", /(0\.5\)|\/ 0\.5\))$/);
-  const width = (await panel.boundingBox())!.width;
-  const showcase = page.getByTestId("login-showcase");
-  if (isMobile) {
-    expect(width).toBe(390);
-    await expect(showcase).toBeHidden();
-    await expect(quickNav(page)).toBeVisible();
-  } else {
-    expect(width).toBe(640);
-    await expect(showcase).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  }
+  await expect(page).toHaveURL(/\/$/);
+  const login = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await expect(login).toBeVisible();
+  await expect(page.locator("#catalogo")).toBeAttached();
+  await expect(login.getByRole("tab", { name: "Administración" })).toHaveAttribute("aria-selected", "true");
+  await expect(login.getByTestId("login-showcase")).toHaveCount(0);
+  await expect(login).toContainText("Merkado v3.0");
+  await expect(login.getByRole("button", { name: /Solicitá una cuenta mayorista/ })).toHaveCount(0);
   await noOverflow(page);
   await page.waitForTimeout(500);
   await shot(page, "login");
 
-  await page.getByLabel("Usuario o email").fill("admin@demo.example");
-  await page.getByLabel("Remember my username").check();
-  await page.reload();
-  await expect(page.getByLabel("Usuario o email")).toHaveValue("admin@demo.example");
-  await expect(page.getByLabel("Remember my username")).toBeChecked();
-
-  await page.getByRole("button", { name: "Forgot password?" }).click();
-  await page.getByRole("button", { name: "Enviar instrucciones" }).click();
-  await expect(page.getByRole("status")).toContainText("no se envía");
-  await page.getByRole("button", { name: "Volver a iniciar sesión" }).click();
-
-  await page.getByLabel("Contraseña").fill("mala");
-  await page.getByRole("button", { name: "Iniciar Sesión" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "incorrectos" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Completar Cliente" }).click();
-  await page.getByRole("button", { name: "Iniciar Sesión" }).click();
-  await expect(page).toHaveURL(/\/pedidos/);
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/pedidos/);
-
+  await login.getByLabel("Usuario o email").fill("admin@demo.example");
+  await login.getByLabel("Remember my username").check();
   await page.goto("/login");
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await page.getByRole("link", { name: "Volver al sitio" }).click();
+  const again = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await expect(again.getByLabel("Usuario o email")).toHaveValue("admin@demo.example");
+  await expect(again.getByLabel("Remember my username")).toBeChecked();
+
+  await again.getByRole("button", { name: "Forgot password?" }).click();
+  await again.getByRole("button", { name: "Enviar instrucciones" }).click();
+  await expect(again.getByRole("status")).toContainText("no se envía");
+  await again.getByRole("button", { name: "Volver a iniciar sesión" }).click();
+
+  await again.getByLabel("Usuario o email").fill("no-es-un-email");
+  await again.getByRole("button", { name: "Iniciar Sesión" }).click();
+  await expect(again.getByRole("alert")).toContainText("email");
+  await again.getByLabel("Usuario o email").fill("admin@demo.example");
+  await again.getByLabel("Contraseña").fill("mala");
+  await again.getByRole("button", { name: "Iniciar Sesión" }).click();
+  await expect(again.getByRole("alert").filter({ hasText: "incorrectos" })).toBeVisible();
+
+  // La pestaña Cliente: mayorista con teléfono y PIN.
+  await again.getByRole("tab", { name: "Cliente" }).click();
+  await again.getByRole("button", { name: "Cuenta mayorista", exact: true }).click();
+  await again.getByLabel("Teléfono / WhatsApp").fill("099 000 002");
+  await again.getByLabel("PIN de 4 dígitos").fill("0000");
+  await again.getByRole("button", { name: "Ingresar" }).click();
+  await expect(again.getByRole("alert")).toContainText("incorrectos");
+  await again.getByRole("button", { name: "Probar cuenta Mayorista Demo" }).click();
+  await again.getByRole("button", { name: "Ingresar" }).click();
+  await expect(again).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: "Abrir carrito", exact: false }).first().waitFor();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/login");
+  await page.getByRole("dialog", { name: "Iniciar sesión" }).getByRole("button", { name: "Entrar como Admin" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("dialog", { name: "Iniciar sesión" })).toBeVisible();
 });
 
-test("configuración: cambiar el fondo del login", async ({ page }) => {
+test("configuración: cambiar la imagen de fondo guardada", async ({ page }) => {
   await loginAdmin(page);
   await page.getByRole("link", { name: "Configuración" }).click();
   const preview = page.getByTestId("background-preview");
   await expect(preview).toHaveCSS("background-image", /gondola/);
   const status = page.getByRole("status").filter({ hasText: /guard|restaur|imagen/i });
   const save = page.getByRole("button", { name: "Guardar Cambios" });
-  // Un login abierto en otra pestaña debe cambiar sin recargar.
-  const other = await page.context().newPage();
-  await other.goto("/login");
-  const live = other.getByTestId("login-screen");
-  await expect(live).toHaveCSS("background-image", /gondola/);
 
   await page.getByRole("button", { name: "Puesto de mercado" }).click();
   await expect(preview).toHaveCSS("background-image", /mercado/);
   await save.click();
   await expect(status).toContainText("guardados");
-  await expect(live).toHaveCSS("background-image", /mercado/);
   await noOverflow(page);
   await shot(page, "admin-settings", true);
-  await page.goto("/login");
-  await expect(page.getByTestId("login-screen")).toHaveCSS("background-image", /mercado/);
   await page.goto("/dashboard?tab=settings");
 
   await page.getByLabel("Subir imagen").setInputFiles("public/backgrounds/frutas.jpg");
@@ -294,11 +296,7 @@ test("configuración: cambiar el fondo del login", async ({ page }) => {
   await page.getByLabel("URL de imagen propia").fill("/backgrounds/cosecha.jpg");
   await save.click();
   await expect(status).toContainText("guardados");
-  await page.goto("/login");
-  await expect(page.getByTestId("login-screen")).toHaveCSS("background-image", /cosecha/);
-
   await page.goto("/dashboard?tab=settings");
   await page.getByRole("button", { name: "Restaurar por defecto" }).click();
   await expect(preview).toHaveCSS("background-image", /gondola/);
-  await expect(live).toHaveCSS("background-image", /gondola/);
 });

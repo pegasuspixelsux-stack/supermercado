@@ -36,7 +36,8 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
 
   // Un mayorista ve su precio en el detalle.
   await page.getByRole("button", { name: "¿Sos mayorista? Ingresá para ver tus precios" }).click();
-  const modal = page.getByRole("dialog", { name: "Acceso Mayorista" });
+  const modal = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await modal.getByRole("button", { name: "Cuenta mayorista", exact: true }).click();
   await modal.getByRole("button", { name: "Probar cuenta Mayorista Demo" }).click();
   await modal.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByText("Precio Nivel 3 - Oro")).toBeVisible();

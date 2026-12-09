@@ -9,11 +9,14 @@ test("acceso mayorista, precios por nivel y panel", async ({ page, isMobile }) =
   const card = page.locator("#catalogo li").filter({ hasText: "Gaseosa cola" });
   await expect(card).toContainText("$U 155");
   await expect(card.locator("s")).toHaveCount(0);
-  await expect(page.locator("footer").getByRole("link", { name: "Iniciar sesión (Admin)" })).toBeVisible();
+  await expect(page.locator("footer").getByRole("button", { name: "Iniciar sesión (Admin)" })).toBeVisible();
 
-  if (isMobile) await page.getByRole("button", { name: "Abrir menú" }).click();
-  await page.getByRole("button", { name: "Acceso Mayorista" }).click();
-  const modal = page.getByRole("dialog", { name: "Acceso Mayorista" });
+  if (isMobile) {
+    await page.getByRole("button", { name: "Abrir menú" }).click();
+    await page.getByRole("dialog", { name: "Menú" }).getByRole("button", { name: "Acceso Mayorista" }).click();
+  } else await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+  const modal = page.getByRole("dialog", { name: "Iniciar sesión" });
+  await modal.getByRole("button", { name: "Cuenta mayorista", exact: true }).click();
   await modal.getByLabel("Teléfono / WhatsApp").fill("099 000 002");
   await modal.getByLabel("PIN de 4 dígitos").fill("0000");
   await modal.getByRole("button", { name: "Ingresar" }).click();

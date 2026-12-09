@@ -14,6 +14,7 @@
   --shade-05: rgb(31 36 33 / 0.05);
   --shade-08: rgb(31 36 33 / 0.08);
   --shade-22: rgb(31 36 33 / 0.22);
+  --corner-shade: rgb(0 0 0 / 0.45);
   --deep-light: #23772f;
   --deep-dark: #17581f;
   --sun: #ffd43b;
@@ -294,4 +295,11 @@ body:has(.topbar[data-scrolled="true"]) .search-dock {
   .no-print {
     display: none !important;
   }
+}
+
+/* Inicio de sesión (escritorio): sombra suave en las esquinas de la foto para que el texto blanco se lea. */
+.login-corners {
+  background-image:
+    radial-gradient(ellipse at top left, var(--corner-shade), transparent 55%),
+    radial-gradient(ellipse at bottom left, var(--shade-22), transparent 45%);
 }

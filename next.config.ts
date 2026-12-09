@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  async redirects() {
+    // Ya no hay página de login: se abre como ventana sobre la portada.
+    return [{ source: "/login", destination: "/?ingresar=admin", permanent: false }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
