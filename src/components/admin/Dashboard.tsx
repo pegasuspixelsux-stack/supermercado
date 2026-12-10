@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ChartColumn, Columns3, Megaphone, Package, Tags, Truck, ShoppingBasket, PanelLeftClose, PanelLeftOpen, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
+import { ChartColumn, Columns3, Megaphone, Package, Tags, Truck, PanelLeftClose, PanelLeftOpen, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { store } from "@/data/store";
+import { BrandIcon } from "@/components/BrandIcon";
+import { useBrand } from "@/context/StoreConfigContext";
 import { adminNavOpen as navOpen } from "@/lib/adminNav";
 import { Kpis } from "@/components/admin/Kpis";
 import { FleetTab } from "@/components/admin/FleetTab";
@@ -35,6 +36,7 @@ const tabs = [
 
 export function Dashboard() {
   const open = navOpen.useValue();
+  const { name: brandName } = useBrand();
   const { session, ready } = useAuth();
   const router = useRouter();
   const requested = useSearchParams().get("tab");
@@ -56,10 +58,8 @@ export function Dashboard() {
         <div className={`flex items-center justify-between gap-2 ${open ? "" : "md:flex-col"}`}>
           <div className="min-w-0">
             <Link href="/" className="flex min-h-11 items-center gap-2">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-white">
-                <ShoppingBasket aria-hidden className="size-5" />
-              </span>
-              <span className={`font-display text-[1.05rem] font-medium whitespace-nowrap ${open ? "" : "md:sr-only"}`}>{store.name}</span>
+              <BrandIcon />
+              <span className={`font-display text-[1.05rem] font-medium whitespace-nowrap ${open ? "" : "md:sr-only"}`}>{brandName}</span>
             </Link>
             
           </div>

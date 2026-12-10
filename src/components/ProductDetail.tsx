@@ -131,22 +131,25 @@ function Detail({ product }: { product: Product }) {
           ) : (
             <div className="mt-5">
               <div className="space-y-3">
-                <div className="flex items-center rounded-2xl box">
-                  <button type="button" aria-label="Restar cantidad" onClick={() => setQuantity(Math.max(1, quantity - 1))} className="press grid size-12 place-items-center"><Minus aria-hidden className="size-4" /></button>
-                  <span data-testid="detail-quantity" className="w-8 text-center tabular-nums">{quantity}</span>
-                  <button type="button" aria-label="Sumar cantidad" onClick={() => setQuantity(Math.min(99, quantity + 1))} className="press grid size-12 place-items-center"><Plus aria-hidden className="size-4" /></button>
+                {/* Contador y botón de agregar en una sola fila. */}
+                <div className="flex items-stretch gap-2">
+                  <div className="flex shrink-0 items-center rounded-2xl box bg-white">
+                    <button type="button" aria-label="Restar cantidad" onClick={() => setQuantity(Math.max(1, quantity - 1))} className="press grid size-12 place-items-center"><Minus aria-hidden className="size-4" /></button>
+                    <span data-testid="detail-quantity" className="w-8 text-center tabular-nums">{quantity}</span>
+                    <button type="button" aria-label="Sumar cantidad" onClick={() => setQuantity(Math.min(99, quantity + 1))} className="press grid size-12 place-items-center"><Plus aria-hidden className="size-4" /></button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      add(product.id, quantity, option.id);
+                      setAdded(true);
+                    }}
+                    className="press flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-3 text-on-primary hover:bg-primary-hover"
+                  >
+                    Agregar al Carrito
+                  </button>
                 </div>
                 <FavoriteButton productKey={cartKey(product.id, option.id)} name={product.name} quantity={quantity} className="w-full! rounded-2xl! gap-2 text-sm" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    add(product.id, quantity, option.id);
-                    setAdded(true);
-                  }}
-                  className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-3 text-on-primary hover:bg-primary-hover"
-                >
-                  Agregar al Carrito
-                </button>
               </div>
               {added && (
                 <p role="status" className="mt-2 flex items-center gap-2 text-secondary">

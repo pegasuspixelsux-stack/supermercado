@@ -7,7 +7,7 @@ import { useData } from "@/context/DataContext";
 import { useWholesale } from "@/context/WholesaleContext";
 import { favoritesStore } from "@/lib/favorites";
 import { money } from "@/lib/format";
-import { deliveryFor } from "@/lib/order";
+import { deliveryFor, taxFor, useCharges } from "@/lib/charges";
 import { lastOrder, orderLines, resolveLine, type Lines, type ResolvedLine } from "@/lib/quickOrder";
 import type { Order } from "@/lib/types";
 import { button, primaryButton } from "@/components/admin/ui";
@@ -29,7 +29,10 @@ export function PhoneOrder({ onDone }: { onDone: () => void }) {
 
   const resolved = Object.entries(lines).flatMap(([key, quantity]) => resolveLine(key, quantity, products, client, tiers) ?? []);
   const subtotal = resolved.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
-  const delivery = deliveryFor(subtotal);
+  const charges = useCharges();
+  const tax = taxFor(subtotal, charges);
+  const delivery = deliveryFor(subtotal, charges);
+  const total = subtotal + tax + delivery;
 
   const change = (key: string, quantity: number) =>
     setLines((all) => {
@@ -58,6 +61,8 @@ export function PhoneOrder({ onDone }: { onDone: () => void }) {
           address: address.trim(),
           notes: `Pedido telefónico.${notes.trim() ? ` ${notes.trim()}` : ""}`,
           delivery,
+          tax,
+          taxRate: charges.taxRate,
           channel: "phone",
           wholesale: { clientId: client.id, name: client.name, level: client.level, tierName: tier?.name ?? "" },
           items: resolved.map((l: ResolvedLine) => ({ id: l.key, name: l.product.name, unit: l.option.label, price: l.unitPrice, quantity: l.quantity })),
@@ -71,7 +76,7 @@ export function PhoneOrder({ onDone }: { onDone: () => void }) {
     return (
       <div className="space-y-3 p-5">
         <p role="status" className="font-display text-xl font-medium">Pedido {placed.id} creado</p>
-        <p className="text-muted">{placed.customer}, {resolved.length} productos, total {money(subtotal + delivery)}.</p>
+        <p className="text-muted">{placed.customer}, {resolved.length} productos, total {money(total)}.</p>
         <button type="button" onClick={onDone} className={`${primaryButton} w-full`}>Cerrar</button>
       </div>
     );
@@ -132,7 +137,7 @@ export function PhoneOrder({ onDone }: { onDone: () => void }) {
             Notas (opcional)
             <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="field mt-1" />
           </label>
-          <p className="price flex justify-between text-lg"><span>Total {delivery ? `(envío ${money(delivery)})` : "(envío gratis)"}</span><span>{money(subtotal + delivery)}</span></p>
+          <p className="price flex justify-between text-lg"><span>Total {charges.taxRate > 0 ? `con IVA ${charges.taxRate}% ` : ""}{delivery ? `(envío ${money(delivery)})` : "(envío gratis)"}</span><span>{money(total)}</span></p>
         </>
       )}
       {message && <p role="status" className="text-sm text-secondary">{message}</p>}

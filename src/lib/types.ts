@@ -1,6 +1,10 @@
 export const orderStatuses = ["Pendiente", "Preparando", "En Camino", "Entregado", "Cancelado"] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
 
+/** "Cuenta corriente" se ofrece solo a clientes con sesión iniciada. */
+export const paymentMethods = ["Efectivo", "Tarjeta", "Cuenta corriente"] as const;
+export type PaymentMethod = (typeof paymentMethods)[number];
+
 export type OrderItem = { id: string; name: string; unit: string; price: number; quantity: number };
 
 export type Order = {
@@ -11,6 +15,14 @@ export type Order = {
   notes: string;
   items: OrderItem[];
   delivery: number;
+  /** IVA cobrado sobre los productos. Ausente en pedidos anteriores al IVA. */
+  tax?: number;
+  /** Porcentaje de IVA vigente al hacer el pedido. */
+  taxRate?: number;
+  /** true si el cliente retira en el local (sin envío). */
+  pickup?: boolean;
+  /** Cómo paga el cliente. */
+  payment?: PaymentMethod;
   status: OrderStatus;
   createdAt: string;
   /** "phone" si lo cargó una persona de la tienda a pedido del cliente. */

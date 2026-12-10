@@ -5,7 +5,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import { useWholesale } from "@/context/WholesaleContext";
 import type { Product } from "@/data/products";
 import { buyOptions, cartKey, optionPrice, type BuyOption } from "@/lib/options";
-import { deliveryFor } from "@/lib/order";
+import { deliveryFor, taxFor, useCharges } from "@/lib/charges";
 import { persisted } from "@/lib/persisted";
 
 type Quantities = Record<string, number>;
@@ -28,6 +28,10 @@ function add(productId: string, quantity = 1, optionId = "unit") {
 
 const clear = () => quantities.set({});
 
+/** true: el cliente retira en el local. Se recuerda entre visitas. */
+const pickupStore = persisted<boolean>("pickup", false);
+const setPickup = (pickup: boolean) => pickupStore.set(pickup);
+
 export type CartLine = {
   key: string;
   product: Product;
@@ -42,8 +46,13 @@ type Cart = {
   lines: CartLine[];
   count: number;
   subtotal: number;
+  /** IVA sobre los productos. */
+  tax: number;
+  taxRate: number;
   delivery: number;
   total: number;
+  pickup: boolean;
+  setPickup: typeof setPickup;
   add: typeof add;
   setQuantity: typeof setQuantity;
   clear: typeof clear;
@@ -55,6 +64,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const stored = quantities.useValue();
   const { products } = useCatalog();
   const { priceOf } = useWholesale();
+  const pickup = pickupStore.useValue();
+  const { taxRate, deliveryFee, freeDeliveryFrom } = useCharges();
   const value = useMemo<Cart>(() => {
     // Los productos eliminados o sin stock dejan de contar; precios siempre actuales.
     const lines = Object.entries(stored).flatMap(([key, quantity]) => {
@@ -73,9 +84,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
     const count = lines.reduce((sum, l) => sum + l.quantity, 0);
     const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
-    const delivery = deliveryFor(subtotal);
-    return { lines, count, subtotal, delivery, total: subtotal + delivery, add, setQuantity, clear };
-  }, [stored, products, priceOf]);
+    const charges = { taxRate, deliveryFee, freeDeliveryFrom };
+    const tax = taxFor(subtotal, charges);
+    const delivery = deliveryFor(subtotal, charges, pickup);
+    return { lines, count, subtotal, tax, taxRate, delivery, total: subtotal + tax + delivery, pickup, setPickup, add, setQuantity, clear };
+  }, [stored, products, priceOf, pickup, taxRate, deliveryFee, freeDeliveryFrom]);
 
   return <CartContext value={value}>{children}</CartContext>;
 }

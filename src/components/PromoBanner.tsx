@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Pause, Play, ShoppingBasket } from "lucide-react";
+import { Pause, Play } from "lucide-react";
+import { BrandIcon } from "@/components/BrandIcon";
+import { useBrand } from "@/context/StoreConfigContext";
 import type { Category } from "@/data/products";
-import { store } from "@/data/store";
+import { useCharges } from "@/lib/charges";
 import { money } from "@/lib/format";
 import { offersStore } from "@/lib/offers";
 
@@ -20,18 +22,18 @@ const tones = [
 
 /* Marca del súper en la esquina superior izquierda de cada oferta. Decorativa: el nombre ya está en la barra. */
 function BrandMark() {
+  const { name } = useBrand();
   return (
     <div aria-hidden className="flex items-center gap-2">
-      <span className="grid size-8 place-items-center rounded-xl bg-white/20 ring-1 ring-white/40">
-        <ShoppingBasket className="size-4" />
-      </span>
-      <span className="font-display text-sm font-medium">{store.name}</span>
+      <BrandIcon size="size-8" iconSize="size-4" box="rounded-xl bg-white/20 ring-1 ring-white/40" />
+      <span className="font-display text-sm font-medium">{name}</span>
     </div>
   );
 }
 
 export function PromoBanner({ onShop }: { onShop: (category: Category) => void }) {
   const offers = offersStore.useValue();
+  const { deliveryFee, freeDeliveryFrom } = useCharges();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
@@ -108,7 +110,10 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
           <p className={`text-sm ${tone.muted}`}>{offer.category}</p>
           <h1 id="promo-titulo" title={offer.title} className={`mt-1 truncate text-2xl lg:text-4xl ${tone.text}`}>{offer.title}</h1>
           <p className={`mt-2 truncate ${tone.muted}`}>
-            {offer.text} Envío gratis desde <span className="whitespace-nowrap">{money(store.freeDeliveryFrom)}</span>.
+            {offer.text}
+            {deliveryFee > 0 && freeDeliveryFrom > 0 && (
+              <> Envío gratis desde <span className="whitespace-nowrap">{money(freeDeliveryFrom)}</span>.</>
+            )}
           </p>
         </div>
         <button type="button" onClick={() => onShop(offer.category)} className="press min-h-12 self-start rounded-2xl bg-white px-6 font-semibold text-ink">

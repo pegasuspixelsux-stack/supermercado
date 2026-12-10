@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useData } from "@/context/DataContext";
 import { money, when } from "@/lib/format";
-import { itemsTotal, orderTotal } from "@/lib/order";
+import { deliveryLabel, itemsTotal, orderTotal } from "@/lib/order";
 import { orderStatuses, type Order, type OrderStatus } from "@/lib/types";
 import { Drawer } from "@/components/Drawer";
 import { PhoneOrder } from "@/components/admin/PhoneOrder";
@@ -79,8 +79,10 @@ export function OrdersTab() {
             {detail.notes && <p><span className="">Notas:</span> {detail.notes}</p>}
             <dl className="tabular-nums">
               <div className="price flex justify-between"><dt>Subtotal</dt><dd>{money(itemsTotal(detail.items))}</dd></div>
-              <div className="price flex justify-between"><dt>Envío</dt><dd>{detail.delivery ? money(detail.delivery) : "Gratis"}</dd></div>
+              {detail.tax ? <div className="price flex justify-between"><dt>IVA ({detail.taxRate}%)</dt><dd>{money(detail.tax)}</dd></div> : null}
+              <div className="price flex justify-between"><dt>Envío</dt><dd>{deliveryLabel(detail)}</dd></div>
               <div className="price flex justify-between font-display text-xl font-medium"><dt>Total</dt><dd>{money(orderTotal(detail))}</dd></div>
+              {detail.payment && <div className="flex justify-between"><dt>Forma de pago</dt><dd>{detail.payment}</dd></div>}
             </dl>
           </div>
         )}
