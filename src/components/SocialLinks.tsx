@@ -18,7 +18,7 @@ const links = [
 export function SocialLinks() {
   const { name: brand } = useBrand();
   return (
-    <ul aria-label="Redes sociales" className="mt-4 flex gap-2">
+    <ul aria-label="Redes sociales" className="mt-6 flex gap-3">
       {links.map(({ name, href, path }) => (
         <li key={name}>
           <a

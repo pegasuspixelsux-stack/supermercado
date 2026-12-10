@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Banknote, CreditCard, Wallet } from "lucide-react";
 import { navLinks, store } from "@/data/store";
-import { LoginLink } from "@/components/LoginLink";
 import { FooterBottom } from "@/components/FooterBottom";
 import { Logo } from "@/components/Logo";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -15,31 +14,27 @@ const payments = [
 export function Footer() {
   return (
     <footer className="bg-[var(--nav-yellow)] text-ink">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-10 md:grid-cols-3">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-14 md:grid-cols-3 md:gap-16 md:py-20">
         <div>
           <Logo />
-          <p className="mt-2 max-w-xs text-ink">Tu súper de barrio, con frescos de productores cercanos y envío en el día.</p>
+          <p className="mt-4 max-w-xs leading-relaxed text-ink">Tu súper de barrio, con frescos de productores cercanos y envío en el día.</p>
           <SocialLinks />
         </div>
         <nav aria-label="Pie de página">
-          <h2 className="mb-2 text-ink">Navegación</h2>
-          <ul className="grid grid-cols-2 gap-x-4 md:block">
+          <h2 className="mb-4 text-lg text-ink">Navegación</h2>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-1">
             {navLinks.map((l) => (
               <li key={l.href}><Link href={l.href} className="inline-block py-1.5 hover:underline">{l.label}</Link></li>
             ))}
-            <li><Link href="/privacidad" className="inline-block py-1.5 hover:underline">Política de privacidad</Link></li>
-            <li><Link href="/datos" className="inline-block py-1.5 hover:underline">Recolección de datos</Link></li>
-            <li><a href="/productos/creditos.txt" className="inline-block py-1.5 hover:underline">Créditos de las fotos</a></li>
-            <li><LoginLink tab="admin" className="inline-block min-h-11 py-1.5 text-left underline underline-offset-4">Iniciar sesión (Admin)</LoginLink></li>
           </ul>
         </nav>
         <div>
-          <h2 className="mb-2 text-ink">Horarios</h2>
-          {store.hours.map((h) => <p key={h.days}>{h.days}: {h.time}</p>)}
-          <h2 className="mt-5 mb-2 text-ink">Medios de pago</h2>
-          <ul className="flex flex-wrap gap-2">
+          <h2 className="mb-4 text-lg text-ink">Horarios</h2>
+          <div className="space-y-1.5">{store.hours.map((h) => <p key={h.days}>{h.days}: {h.time}</p>)}</div>
+          <h2 className="mt-10 mb-4 text-lg text-ink">Medios de pago</h2>
+          <ul className="flex flex-wrap gap-3">
             {payments.map(({ label, icon: Icon }) => (
-              <li key={label} className="flex items-center gap-1.5 rounded-lg border border-ink/30 px-2.5 py-1.5 text-sm">
+              <li key={label} className="flex items-center gap-1.5 rounded-lg border border-ink/30 px-3 py-2 text-sm">
                 <Icon aria-hidden className="size-4" />{label}
               </li>
             ))}
