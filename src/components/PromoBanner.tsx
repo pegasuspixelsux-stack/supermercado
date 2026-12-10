@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, ShoppingBasket } from "lucide-react";
 import type { Category } from "@/data/products";
 import { store } from "@/data/store";
 import { money } from "@/lib/format";
@@ -17,6 +17,18 @@ const tones = [
   { name: "naranja", bg: "bg-linear-to-r from-[#c2410c] to-[#f76707]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
   { name: "amarillo", bg: "bg-linear-to-r from-[#b45309] to-[#f59f00]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
 ];
+
+/* Marca del súper en la esquina superior izquierda de cada oferta. Decorativa: el nombre ya está en la barra. */
+function BrandMark() {
+  return (
+    <div aria-hidden className="flex items-center gap-2">
+      <span className="grid size-8 place-items-center rounded-xl bg-white/20 ring-1 ring-white/40">
+        <ShoppingBasket className="size-4" />
+      </span>
+      <span className="font-display text-sm font-medium">{store.name}</span>
+    </div>
+  );
+}
 
 export function PromoBanner({ onShop }: { onShop: (category: Category) => void }) {
   const offers = offersStore.useValue();
@@ -42,13 +54,14 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
         const t = tones[i % tones.length];
         return (
           <li key={o.category} className={`box flex min-h-40 overflow-hidden rounded-3xl ${t.bg} ${t.text} ${t.dark ? "on-dark" : ""}`}>
-            <div className="relative order-last w-2/5 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
-              <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="40vw" className="object-cover" />
+            <div className="relative order-last w-1/3 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
+              <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="33vw" className="object-cover" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
               <div>
-                <p className={`text-sm ${t.muted}`}>{o.category}</p>
-                <Heading className={`mt-1 text-lg ${t.text}`}>{o.title}</Heading>
+                <BrandMark />
+                <p className={`mt-3 text-sm ${t.muted}`}>{o.category}</p>
+                <Heading title={o.title} className={`mt-1 truncate text-base ${t.text}`}>{o.title}</Heading>
               </div>
               <button type="button" aria-label={`Ver ofertas de ${o.category}`} onClick={() => onShop(o.category)} className="press min-h-11 self-start rounded-2xl bg-white px-4 font-semibold text-ink">
                 Ver ofertas
@@ -87,17 +100,21 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
         ))}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-end gap-4 p-8">
-        <div className="max-w-xl">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 p-8">
+        <BrandMark />
+        <div className="flex flex-col gap-4">
+        {/* Título y texto en una sola línea cada uno; si no entran, se cortan con puntos suspensivos. */}
+        <div className="min-w-0">
           <p className={`text-sm ${tone.muted}`}>{offer.category}</p>
-          <h1 id="promo-titulo" className={`mt-1 text-2xl sm:text-4xl ${tone.text}`}>{offer.title}</h1>
-          <p className={`mt-2 ${tone.muted}`}>
+          <h1 id="promo-titulo" title={offer.title} className={`mt-1 truncate text-2xl lg:text-4xl ${tone.text}`}>{offer.title}</h1>
+          <p className={`mt-2 truncate ${tone.muted}`}>
             {offer.text} Envío gratis desde <span className="whitespace-nowrap">{money(store.freeDeliveryFrom)}</span>.
           </p>
         </div>
         <button type="button" onClick={() => onShop(offer.category)} className="press min-h-12 self-start rounded-2xl bg-white px-6 font-semibold text-ink">
           Ver ofertas
         </button>
+        </div>
       </div>
 
       <button type="button" aria-label={paused ? "Reanudar ofertas" : "Pausar ofertas"} onClick={() => setPaused(!paused)} className="absolute top-8 right-8 grid size-11 place-items-center rounded-full bg-black/45 text-white">
