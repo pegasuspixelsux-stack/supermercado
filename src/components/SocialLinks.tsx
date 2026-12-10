@@ -22,7 +22,7 @@ export function SocialLinks() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${name} de ${store.name}`}
-            className="press grid size-11 place-items-center rounded-full border border-white/30 hover:bg-white/15"
+            className="press grid size-11 place-items-center rounded-full border border-ink/30 hover:bg-ink/10"
           >
             <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-5"><path fillRule="evenodd" d={path} /></svg>
           </a>

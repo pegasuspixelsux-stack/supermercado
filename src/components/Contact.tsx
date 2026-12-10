@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/ContactForm";
 
 export function Contact() {
   return (
-    <section id="contacto" aria-labelledby="contacto-titulo" className="mt-16 pb-16 md:mx-auto md:max-w-[1200px]">
+    <section id="contacto" aria-labelledby="contacto-titulo" className="mt-24 pb-20 md:mt-32 md:pb-28 md:mx-auto md:max-w-[1200px]">
       <h2 id="contacto-titulo" className="mb-4 text-3xl">Contacto</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="overflow-hidden rounded-2xl box bg-white">

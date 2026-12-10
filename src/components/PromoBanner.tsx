@@ -10,6 +10,14 @@ import { offersStore } from "@/lib/offers";
 
 const INTERVAL = 6000;
 
+/* Un color por oferta, en este orden: rojo, naranja y amarillo, todos con texto blanco.
+   El lado del texto (izquierda) es el más oscuro de cada degradado; una sombra suave refuerza el contraste. */
+const tones = [
+  { name: "rojo", bg: "bg-linear-to-r from-[#a51d1d] to-[#e03131]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]", muted: "text-white/90", dark: true },
+  { name: "naranja", bg: "bg-linear-to-r from-[#c2410c] to-[#f76707]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
+  { name: "amarillo", bg: "bg-linear-to-r from-[#b45309] to-[#f59f00]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
+];
+
 export function PromoBanner({ onShop }: { onShop: (category: Category) => void }) {
   const offers = offersStore.useValue();
   const [index, setIndex] = useState(0);
@@ -23,48 +31,79 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
     return () => clearTimeout(timer);
   }, [index, paused, held, offers.length]);
 
+  const tone = tones[index % tones.length];
+
   return (
+    <div id="ofertas" className="mt-1">
+    {/* Móvil: las tres primeras ofertas apiladas, cada una con su color y la foto a la derecha. */}
+    <ul aria-label="Ofertas" className="flex flex-col gap-3 sm:hidden">
+      {offers.slice(0, 3).map((o, i) => {
+        const Heading = i === 0 ? "h1" : "h2";
+        const t = tones[i % tones.length];
+        return (
+          <li key={o.category} className={`box flex min-h-40 overflow-hidden rounded-3xl ${t.bg} ${t.text} ${t.dark ? "on-dark" : ""}`}>
+            <div className="relative order-last w-2/5 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
+              <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="40vw" className="object-cover" />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+              <div>
+                <p className={`text-sm ${t.muted}`}>{o.category}</p>
+                <Heading className={`mt-1 text-lg ${t.text}`}>{o.title}</Heading>
+              </div>
+              <button type="button" aria-label={`Ver ofertas de ${o.category}`} onClick={() => onShop(o.category)} className="press min-h-11 self-start rounded-2xl bg-white px-4 font-semibold text-ink">
+                Ver ofertas
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
     <section
-      id="ofertas"
       aria-roledescription="carrusel"
       aria-labelledby="promo-titulo"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
       onBlur={() => setHeld(false)}
-      // 2:1 en móvil con el texto abajo a la izquierda. El fondo oscuro cubre la carga de la foto.
-      className="on-dark box relative isolate mt-1 flex aspect-[2/1] flex-col justify-end overflow-hidden rounded-3xl bg-ink p-5 text-white sm:aspect-auto sm:min-h-96 sm:p-8 md:aspect-[3/1]"
+      // Carrusel desde tablet: foto a la derecha, texto sobre un degradado horizontal de un solo color por oferta.
+      className={`box relative isolate hidden overflow-hidden rounded-3xl transition-colors duration-700 sm:flex sm:min-h-96 md:aspect-[3/1] ${tone.text} ${tone.dark ? "on-dark" : ""}`}
     >
-      {offers.map((o, i) => (
-        <Image
-          key={o.category}
-          src={o.image}
-          unoptimized={!o.image.startsWith("/")}
-          alt=""
-          fill
-          preload={i === 0}
-          sizes="(min-width: 1440px) 1408px, 100vw"
-          className={`-z-10 object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
-        />
+      {/* Un degradado por color; se funden al cambiar de oferta. */}
+      {tones.map((t, i) => (
+        <div key={t.name} aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-700 ${t.bg} ${i === index % tones.length ? "opacity-100" : "opacity-0"}`} />
       ))}
-      {/* Velo oscuro: asegura el contraste del texto blanco sobre cualquier foto. */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/70 via-35% to-transparent to-70%" />
 
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <div className="relative order-last w-2/5 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
+        {offers.map((o, i) => (
+          <Image
+            key={o.category}
+            src={o.image}
+            unoptimized={!o.image.startsWith("/")}
+            alt=""
+            fill
+            sizes="(min-width: 1440px) 560px, 40vw"
+            className={`object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+          />
+        ))}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-end gap-4 p-8">
         <div className="max-w-xl">
-          <h1 id="promo-titulo" className="text-xl text-white sm:text-4xl">{offer.title}</h1>
-          <p className="mt-2 hidden sm:block">
+          <p className={`text-sm ${tone.muted}`}>{offer.category}</p>
+          <h1 id="promo-titulo" className={`mt-1 text-2xl sm:text-4xl ${tone.text}`}>{offer.title}</h1>
+          <p className={`mt-2 ${tone.muted}`}>
             {offer.text} Envío gratis desde <span className="whitespace-nowrap">{money(store.freeDeliveryFrom)}</span>.
           </p>
         </div>
-        <button type="button" onClick={() => onShop(offer.category)} className="press min-h-11 shrink-0 rounded-2xl bg-primary px-5 sm:min-h-12 sm:px-6 text-on-primary hover:bg-primary-hover">
+        <button type="button" onClick={() => onShop(offer.category)} className="press min-h-12 self-start rounded-2xl bg-white px-6 font-semibold text-ink">
           Ver ofertas
         </button>
       </div>
 
-      <button type="button" aria-label={paused ? "Reanudar ofertas" : "Pausar ofertas"} onClick={() => setPaused(!paused)} className="absolute top-5 right-5 sm:top-8 sm:right-8 grid size-11 place-items-center rounded-full bg-black/45">
+      <button type="button" aria-label={paused ? "Reanudar ofertas" : "Pausar ofertas"} onClick={() => setPaused(!paused)} className="absolute top-8 right-8 grid size-11 place-items-center rounded-full bg-black/45 text-white">
         {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
       </button>
     </section>
+    </div>
   );
 }

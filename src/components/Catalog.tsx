@@ -43,7 +43,7 @@ export function Catalog({ query, category, onReset }: { query: string; category:
   };
 
   return (
-    <section id="catalogo" aria-labelledby="catalogo-titulo" className="mt-4">
+    <section id="catalogo" aria-labelledby="catalogo-titulo" className="mt-6 md:mt-8">
       {client && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 rounded-2xl box bg-surface px-4 py-2">
           <p role="status" className="text-sm text-secondary">

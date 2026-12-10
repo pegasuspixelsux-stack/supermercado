@@ -27,14 +27,13 @@ export function Storefront() {
 
   return (
     <>
-      <div aria-hidden className="home-tint" />
       <main className="mx-auto max-w-[1440px] px-4">
         <SearchBar variant="mobile" value={query} onChange={setQuery} />
         <PromoBanner onShop={showOffer} />
         {/* Contiene la fila fija y el catálogo: la fila deja de fijarse al terminar los productos. */}
         <div>
         {/* Escritorio: categorías y buscador en una sola fila, fija bajo la barra al desplazarse. */}
-        <div className="md:sticky md:top-16 md:z-20 md:mt-3 md:flex md:items-center md:gap-6 md:bg-white/90 md:py-1 md:backdrop-blur-md">
+        <div className="md:sticky md:top-16 md:z-20 md:mt-8 md:flex md:items-center md:gap-6 md:py-1 md:backdrop-blur-md">
           <CategoryPills value={category} onChange={setCategory} />
           <SearchBar variant="desktop" value={query} onChange={setQuery} />
         </div>
@@ -48,7 +47,7 @@ export function Storefront() {
         />
         </div>
         <About />
-        <section id="preguntas" aria-labelledby="preguntas-titulo" className="mt-16 md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-12">
+        <section id="preguntas" aria-labelledby="preguntas-titulo" className="mt-24 md:mt-32 md:mx-auto md:grid md:max-w-[1200px] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-12">
           <div className="mb-4 md:sticky md:top-36">
             <h2 id="preguntas-titulo" className="text-3xl">Preguntas frecuentes</h2>
             <p className="mt-3 text-muted">

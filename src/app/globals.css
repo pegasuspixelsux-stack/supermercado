@@ -26,6 +26,23 @@
   --white-98: rgb(255 255 255 / 0.98);
   --field-border: #76857a;
   --danger: #a5362b;
+  /* Fondo: crema amarillenta con degradado amarillo en las esquinas. */
+  --bg-cream: #fffdf2;
+  --corner-yellow: rgb(255 212 59 / 0.45);
+  --nav-yellow: #fff3b0;
+}
+
+/* Capa fija detrás de todo: amarillo arriba a la izquierda y abajo a la derecha. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 0% 0%, var(--corner-yellow), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, var(--corner-yellow), transparent 70%),
+    var(--bg-cream);
 }
 
 @theme inline {
@@ -79,7 +96,7 @@ html {
 }
 
 body {
-  background: var(--bg-canvas);
+  background: var(--bg-cream);
   color: var(--text-primary);
   font-optical-sizing: auto;
   -webkit-tap-highlight-color: transparent;
@@ -129,12 +146,13 @@ body {
   }
   /* Cajas sin borde: se separan solo por relleno y elevación. */
   .box {
-    box-shadow: 0 2px 10px var(--shade-05);
+    background-color: var(--white);
+    box-shadow: 0 1px 3px var(--shade-05), 0 4px 14px var(--shade-08);
     transition: box-shadow 200ms ease;
   }
   @media (hover: hover) {
     .box:hover {
-      box-shadow: 0 6px 18px var(--shade-08);
+      box-shadow: 0 2px 6px var(--shade-05), 0 10px 24px var(--shade-08);
     }
   }
 }
@@ -203,60 +221,34 @@ button {
   background-image: linear-gradient(160deg, var(--deep-light), var(--brand-deep) 55%, var(--deep-dark));
 }
 
-/* ── Barra superior: transparente arriba, verde al desplazarse ── */
+/* ── Barra superior: transparente con texto negro ── */
 .topbar {
-  border-bottom: 1px solid var(--border-soft);
   color: var(--text-primary);
+  background: transparent;
   transition:
     background-color 200ms ease,
-    color 200ms ease,
-    border-color 200ms ease;
+    box-shadow 200ms ease;
 }
-/* Inicio: el verde de la barra baja en degradado hasta transparente. */
-.home-tint {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 30rem;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--brand-deep) 4rem, transparent);
+/* Al desplazarse se vuelve amarillo sólido. */
+.topbar[data-scrolled="true"] {
+  background: var(--nav-yellow);
+  box-shadow: 0 2px 12px var(--shade-08);
 }
-.topbar[data-home="true"][data-scrolled="false"] {
+.topbar :focus-visible {
+  outline-color: var(--text-primary);
+}
+.topbar [data-testid="cart-count"] {
+  background: var(--text-primary);
   color: var(--white);
-  border-bottom-color: transparent;
 }
-.topbar[data-home="true"] :focus-visible {
-  outline-color: var(--white);
-}
-.topbar[data-home="true"][data-scrolled="false"] [data-testid="cart-count"] {
-  background: var(--white);
-  color: var(--brand-deep);
-}
-/* El buscador queda fijo bajo la barra y toma su mismo verde al desplazarse. */
+/* El buscador móvil queda fijo bajo la barra con el mismo amarillo. */
 .search-dock {
   transition: background-color 200ms ease;
 }
 body:has(.topbar[data-scrolled="true"]) .search-dock {
-  background: var(--brand-deep);
-  box-shadow: 0 0 0 100vmax var(--brand-deep);
+  background: var(--nav-yellow);
+  box-shadow: 0 0 0 100vmax var(--nav-yellow);
   clip-path: inset(0 -100vmax);
-}
-.topbar[data-scrolled="true"] {
-  color: var(--white);
-  background-color: var(--deep-glass-94);
-  border-bottom-color: transparent;
-  backdrop-filter: blur(20px) saturate(180%);
-}
-.topbar[data-scrolled="true"] :focus-visible {
-  outline-color: var(--white);
-}
-.topbar [data-testid="cart-count"] {
-  background: var(--brand-deep);
-  color: var(--white);
-}
-.topbar[data-scrolled="true"] [data-testid="cart-count"] {
-  background: var(--white);
-  color: var(--brand-deep);
 }
 
 /* ── Materiales translúcidos: solo para la capa flotante ────── */
@@ -277,7 +269,6 @@ body:has(.topbar[data-scrolled="true"]) .search-dock {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .topbar[data-scrolled="true"],
   .glass-brand {
     background: var(--brand-deep);
     backdrop-filter: none;
