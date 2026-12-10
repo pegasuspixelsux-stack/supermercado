@@ -26,23 +26,7 @@
   --white-98: rgb(255 255 255 / 0.98);
   --field-border: #76857a;
   --danger: #a5362b;
-  /* Fondo: crema amarillenta con degradado amarillo en las esquinas. */
-  --bg-cream: #fffdf2;
-  --corner-yellow: rgb(255 212 59 / 0.45);
   --nav-yellow: #fff3b0;
-}
-
-/* Capa fija detrás de todo: amarillo arriba a la izquierda y abajo a la derecha. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 60% at 0% 0%, var(--corner-yellow), transparent 70%),
-    radial-gradient(ellipse 70% 60% at 100% 100%, var(--corner-yellow), transparent 70%),
-    var(--bg-cream);
 }
 
 @theme inline {
@@ -96,7 +80,7 @@ html {
 }
 
 body {
-  background: var(--bg-cream);
+  background: var(--bg-canvas);
   color: var(--text-primary);
   font-optical-sizing: auto;
   -webkit-tap-highlight-color: transparent;
